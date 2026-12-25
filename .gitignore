@@ -149,6 +149,7 @@ __pycache__
 /tools/mktccboot
 /tools/mkzenboot
 /tools/mkspl-x1000
+/tools/mkuf2
 /tools/mkspl-x1600
 /tools/iaudio_bl_flash.c
 /tools/iaudio_bl_flash.h

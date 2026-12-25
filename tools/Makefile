@@ -13,7 +13,7 @@ LDFLAGS :=
 CLEANALL := scramble descramble iriver bmp2rb rdf2binary convbdf \
     generate_rocklatin mkboot ipod_fw codepages uclpack mi4 gigabeat lngdump \
     telechips gigabeats creative hmac-sha1 rbspeexenc mkzenboot mk500boot \
-    convttf mkspl-x1000 mkspl-x1600 wavtrim voicefont reggen fmssasm
+    convttf mkspl-x1000 mkspl-x1600 wavtrim voicefont reggen fmssasm mkuf2
 
 all: scramble descramble rdf2binary mkboot mkzenboot convbdf codepages \
 	uclpack rbspeexenc voicefont mk500boot mkspl-x1000 mkspl-x1600
@@ -57,6 +57,9 @@ mkzenboot: mkzenboot.o hmac-sha1.o
 
 mkspl-x1000: mkspl-x1000.c
 	$(SILENT)$(CC) $(LDFLAGS) $+ -o $@
+
+mkuf2: mkuf2.c
+	$(SILENT)$(CC) $(CFLAGS) $+ -o $@
 
 mkspl-x1600: mkspl-x1600.c
 	$(SILENT)$(CC) $(LDFLAGS) $+ -o $@
