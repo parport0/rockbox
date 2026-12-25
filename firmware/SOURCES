@@ -2200,6 +2200,7 @@ target/arm/rp2350/dma-rp2350.c
 target/arm/rp2350/i2c-rp2350.c
 target/arm/rp2350/system-rp2350.c
 target/arm/rp2350/timer-rp2350.c
+target/arm/rp2350/usb-console-rp2350.c
 #endif
 
 #if defined(RB2350_V1)

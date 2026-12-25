@@ -113,6 +113,28 @@ mkdir build && cd build
 make -j8 && make zip
 ```
 
+### With the debug USB console
+
+Pass `--usb-console` to `tools/configure` to build in a driver that turns the USB port
+into a serial port supporting several debug commands. This gives all debugging power
+to the computer the player is connected to. It is very useful for agents,
+but this is obviously an insecure build.
+
+The baud rate does not matter. The serial console does not echo. Backspace does not
+work either.
+
+The console shows logs, and takes in commands. Use `help` to list the supported commands.
+
+Some of the supported commands:
+
+| Command | What it does |
+| --- | --- |
+| `status` | Shows the version, the battery and audio dropouts |
+| `record` | Shows where Rockbox was when it crashed or failed to start |
+| `screen` | Sends the contents of the display as raw pixels, for programs |
+| `key <1-6> [ms]` | Presses a button |
+| `bootloader` | Starts the bootloader |
+
 ## Installing
 
 1. `rockbox.zip` should be unpacked to the top of the SD card. It creates a directory

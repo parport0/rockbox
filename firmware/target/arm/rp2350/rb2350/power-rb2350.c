@@ -27,6 +27,7 @@
 #include "gpio-target.h"
 #include "regs/cortex-m/cm_scb.h"
 #include "boot-guard-rp2350.h"
+#include "usb-console-rp2350.h"
 
 /* Standby reads the buttons every STANDBY_POLL_MS. A button must be pressed in
  * STANDBY_WAKE_POLLS consecutive reads to end standby. */
@@ -85,15 +86,22 @@ static void stop_clocks(void)
  *
  * The boot guard still works: the watchdog runs and the escape buttons enter
  * the bootloader.
+ *
+ * If a computer uses the USB console, step 2 waits until the computer is
+ * disconnected.
  */
 void power_off(void)
 {
+    bool console = usb_console_connected();
+
+    usb_console_printf("off, battery %d mV, average %d mV", _battery_voltage(),
+                       battery_voltage());
     backlight_hw_off();
 
     gpio_put(GPIO_LCD_RESET, 0);
 
     /* From here the kernel tick only wakes the processor, every
-     * STANDBY_POLL_MS */
+     * STANDBY_POLL_MS. The USB console can also wake it. */
     disable_irq();
     boot_guard_clean_reset();
     tick_start(STANDBY_POLL_MS);
@@ -101,7 +109,8 @@ void power_off(void)
     RP_SET(RESETS_RESET) = RESET_DMA | RESET_I2C0 | RESET_PIO1 |
                            RESET_SPI0 | RESET_SPI1 | RESET_TIMER1;
 
-    stop_clocks();
+    if (!console)
+        stop_clocks();
 
     /* Number of consecutive reads with a pressed button. The value is -1 until
      * all buttons were released once. This ignores the button press that
@@ -112,11 +121,19 @@ void power_off(void)
         /* Interrupts are masked. An interrupt ends the WFI instruction, but
          * its handler does not run. The code below clears the tick. */
         asm volatile ("wfi");
+        if (console)
+            usb_console_poll();
         if (!(reg_var(CM_SCB_ICSR) & BM_CM_SCB_ICSR_PENDSTSET))
             continue;
         reg_var(CM_SCB_ICSR) = BM_CM_SCB_ICSR_PENDSTCLR;
 
         boot_guard_poll();
+
+        if (console && !usb_console_connected())
+        {
+            console = false;
+            stop_clocks();
+        }
 
         if (button_read_device() == BUTTON_NONE)
             held = 0;

@@ -1606,6 +1606,9 @@ help() {
     --32-bit          Force a 32-bit simulator (use with --sdl-threads for duke3d)
     --prefix          Target installation directory
     --compiler-prefix Override compiler prefix (inherently dangerous)
+    --usb-console     Add a debug console on a USB serial port, for
+                      rb2350v1. Any computer that the player is connected
+                      to can use it to control the player.
     --help            Shows this message (must not be used with other options)
 
 EOF
@@ -1631,6 +1634,7 @@ ARG_ADDR_SAN=
 ARG_UBSAN=
 ARG_STACK_PROTECTOR=
 ARG_PLUGINS=
+ARG_USB_CONSOLE=
 err=
 for arg in "$@"; do
 	case "$arg" in
@@ -1661,6 +1665,7 @@ for arg in "$@"; do
         --with-stack-protector) ARG_STACK_PROTECTOR=default;;
         --prefix=*)   ARG_PREFIX=`echo "$arg" | cut -d = -f 2`;;
         --compiler-prefix=*)   ARG_COMPILER_PREFIX=`echo "$arg" | cut -d = -f 2`;;
+        --usb-console) ARG_USB_CONSOLE=1;;
 		--help)       help;;
 		*)            err=1; echo "[ERROR] Option '$arg' unsupported";;
 	esac
@@ -5109,6 +5114,14 @@ voicetoolset="rbspeexenc voicefont wavtrim"
 if test "$apps" = "apps"; then
   # only when we build "real" apps we build the .lng files
   buildlangs="langs"
+fi
+
+if [ -n "$ARG_USB_CONSOLE" ]; then
+  if [ "$t_manufacturer" != "rp2350" ] || [ "$simulator" = "yes" ]; then
+    echo "[ERROR] --usb-console is only for rb2350v1, not simulated"
+    exit 1
+  fi
+  extradefines="$extradefines -DHAVE_USB_CONSOLE"
 fi
 
 #### Fix the cmdline ###

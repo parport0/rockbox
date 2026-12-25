@@ -26,6 +26,7 @@
 #include "gpio-rp2350.h"
 #include "gpio-target.h"
 #include "boot-guard-rp2350.h"
+#include "usb-console-rp2350.h"
 #include "sd-bus-rb2350.h"
 #include <string.h>
 
@@ -100,6 +101,9 @@ static int card_init(void)
     just_powered = false;
 
     card.initialized = rc == 0 ? 1 : rc;
+    usb_console_printf("SD card: %s (%d), after %ld ms",
+                       rc == 0 ? "ready" : "failed", rc,
+                       (current_tick - start) * (1000 / HZ));
     return rc;
 }
 

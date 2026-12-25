@@ -26,6 +26,7 @@
 #include "backlight-target.h"
 #include "lcd-target.h"
 #include "boot-guard-rp2350.h"
+#include "usb-console-rp2350.h"
 
 /*
  * Display driver, the part that works for any SPI display: the SPI bus, the
@@ -189,6 +190,8 @@ void lcd_enable(bool enable)
 {
     if (enable == display_on)
         return;
+
+    usb_console_printf("display %s", enable ? "on" : "off");
 
     mutex_lock(&lcd_mutex);
     if (enable)

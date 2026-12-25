@@ -20,6 +20,7 @@
 #include "button.h"
 #include "gpio-rp2350.h"
 #include "gpio-target.h"
+#include "usb-console-rp2350.h"
 
 static const struct
 {
@@ -40,9 +41,22 @@ void button_init_device(void)
         gpio_init_input(buttons[i].gpio, PAD_PUE);
 }
 
+int button_of_number(int number)
+{
+    static const uint8_t gpios[] = { GPIO_BUTTON_1, GPIO_BUTTON_2, GPIO_BUTTON_3,
+                                     GPIO_BUTTON_4, GPIO_BUTTON_5, GPIO_BUTTON_6 };
+
+    for (unsigned int i = 0; i < ARRAYLEN(buttons); ++i)
+    {
+        if (buttons[i].gpio == gpios[number - 1])
+            return buttons[i].button;
+    }
+    return BUTTON_NONE;
+}
+
 int button_read_device(void)
 {
-    int pressed = BUTTON_NONE;
+    int pressed = usb_console_buttons();
 
     for (unsigned int i = 0; i < ARRAYLEN(buttons); ++i)
     {

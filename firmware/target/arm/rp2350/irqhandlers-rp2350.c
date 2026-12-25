@@ -27,3 +27,4 @@ void timer1_0_irq_handler(void) ATTR_IRQ_HANDLER;
 void dma0_irq_handler(void) ATTR_IRQ_HANDLER;
 void dma1_irq_handler(void) ATTR_IRQ_HANDLER;
 void dma2_irq_handler(void) ATTR_IRQ_HANDLER;
+void usbctrl_irq_handler(void) ATTR_IRQ_HANDLER;

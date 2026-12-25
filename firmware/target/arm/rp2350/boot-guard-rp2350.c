@@ -22,6 +22,7 @@
 #include "gpio-rp2350.h"
 #include "gpio-target.h"
 #include "boot-guard-rp2350.h"
+#include "usb-console-rp2350.h"
 
 #define GUARD_TIMEOUT_US    12000000    /* watchdog timeout */
 #define GUARD_PROGRESS_US   30000000    /* without progress at the start */
@@ -494,6 +495,7 @@ void boot_guard_panic(const char *message)
 {
     take_snapshot(message);
     panicked = true;
+    usb_console_printf("PANIC: %s", message);
 }
 
 const struct boot_guard_record *boot_guard_last_failure(void)

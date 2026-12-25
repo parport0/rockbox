@@ -29,6 +29,9 @@
 
 #define BUTTON_MAIN         0x0000003f
 
+/* Converts a button number (1 to 6, see gpio-target.h) to a BUTTON_* value */
+int button_of_number(int number);
+
 #define POWEROFF_BUTTON     BUTTON_POWER
 #define POWEROFF_COUNT      30
 

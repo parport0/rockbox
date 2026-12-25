@@ -34,6 +34,9 @@
 #include "font.h"
 #ifndef BOOTLOADER
 #include "misc.h" /* get_current_activity */
+#ifdef HAVE_USB_CONSOLE
+#include "usb-console-rp2350.h"
+#endif
 #endif
 
 static long progress_next_tick, talked_tick;
@@ -375,6 +378,15 @@ void splashf(int ticks, const char *fmt, ...)
     /* If fmt is a lang ID then get the corresponding string (which
        still might contain % place holders). */
     fmt = P2STR((unsigned char *)fmt);
+
+#ifdef HAVE_USB_CONSOLE
+    char text[80];
+    va_start(ap, fmt);
+    vsnprintf(text, sizeof(text), fmt, ap);
+    va_end(ap);
+    usb_console_printf("message: %s", text);
+#endif
+
     FOR_NB_SCREENS(i)
     {
         struct screen * screen = &(screens[i]);

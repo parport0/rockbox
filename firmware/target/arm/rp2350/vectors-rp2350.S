@@ -41,7 +41,11 @@ __vectors_platform:
     .word   dma1_irq_handler            /* [11] DMA_1 */
     .word   dma2_irq_handler            /* [12] DMA_2 */
     .word   UIE                         /* [13] DMA_3 */
+#ifdef HAVE_USB_CONSOLE
+    .word   usbctrl_irq_handler         /* [14] USBCTRL */
+#else
     .word   UIE                         /* [14] USBCTRL */
+#endif
     .rept   37
     .word   UIE                         /* [15] to [51] */
     .endr

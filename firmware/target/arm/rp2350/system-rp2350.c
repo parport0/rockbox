@@ -23,6 +23,7 @@
 #include "gpio-rp2350.h"
 #include "gpio-target.h"
 #include "boot-guard-rp2350.h"
+#include "usb-console-rp2350.h"
 #include "regs/cortex-m/cm_scb.h"
 #include "regs/cortex-m/cm_systick.h"
 
@@ -332,6 +333,8 @@ void system_init(void)
 
     /* The firmware does not use the radio */
     gpio_init_output(GPIO_RADIO_ON, 0, PAD_DRIVE_4MA);
+
+    usb_console_init();
 }
 
 void tick_start(unsigned int interval_in_ms)
@@ -385,6 +388,7 @@ void system_exception_wait(void)
     while (usec_timer() - start < timeout_us)
     {
         boot_guard_poll();
+        usb_console_poll();
 
         /* Ignore the power button if it was already pressed at the time of the
          * panic. If both escape buttons are pressed, the user wants the
