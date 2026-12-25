@@ -94,6 +94,10 @@ When the player is idle for several minutes, or when button 6 is held for a few 
 the player goes into standby. The Pimoroni board can not shutdown itself, so it goes
 into minimal power consumption mode. It then boots up again when any button is pressed.
 
+There is no "lock" slider or dedicated button on my device, but the code is patched so:
+on the playing screen, pressing Left and Right together locks the buttons, and pressing
+them together again unlocks them.
+
 The USB port only works for charging; to copy music over, the SD card has to be taken out.
 
 ## Building

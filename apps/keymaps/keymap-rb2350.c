@@ -63,6 +63,12 @@ static const struct button_mapping button_context_wps[] = {
     { ACTION_WPS_SEEKFWD,   BUTTON_RIGHT|BUTTON_REPEAT,     BUTTON_NONE },
     { ACTION_WPS_STOPSEEK,  BUTTON_RIGHT|BUTTON_REL,        BUTTON_RIGHT|BUTTON_REPEAT },
 
+    /* Locks the buttons. Lists do not have this combination, because
+     * BUTTON_LEFT closes the list as soon as it is pressed. The combination to
+     * unlock works in lists too. */
+
+    { ACTION_STD_KEYLOCK,   BUTTON_LEFT|BUTTON_RIGHT,       BUTTON_NONE },
+
     { ACTION_WPS_MENU,      BUTTON_POWER|BUTTON_REL,        BUTTON_POWER },
     { ACTION_WPS_STOP,      BUTTON_POWER|BUTTON_SELECT,     BUTTON_POWER },
     { ACTION_WPS_BROWSE,    BUTTON_POWER|BUTTON_DOWN,       BUTTON_POWER },
