@@ -481,12 +481,16 @@ void I_ShutdownGraphics(void)
 #define DOOMBUTTON_DOWN    BUTTON_DOWN
 #define DOOMBUTTON_LEFT    BUTTON_LEFT
 #define DOOMBUTTON_RIGHT   BUTTON_RIGHT
-#define DOOMBUTTON_OPEN    (BUTTON_POWER | BUTTON_SELECT)
-#define DOOMBUTTON_ESC     (BUTTON_POWER | BUTTON_UP)
+#define DOOMBUTTON_OPEN    BUTTON_POWER
 #define DOOMBUTTON_ENTER   BUTTON_SELECT
 #define DOOMBUTTON_SHOOT   BUTTON_SELECT
-#define DOOMBUTTON_WEAPON  (BUTTON_POWER | BUTTON_LEFT)
-#define DOOMBUTTON_MAP     (BUTTON_POWER | BUTTON_RIGHT)
+/* The player has only six buttons. So some buttons have a second function
+ * together with POWER, see shift_buttons(). */
+#define DOOMBUTTON_SHIFT   BUTTON_POWER
+#define SHIFTED(button)    ((button) << 8)
+#define DOOMBUTTON_ESC     SHIFTED(BUTTON_UP | BUTTON_POWER)
+#define DOOMBUTTON_WEAPON  SHIFTED(BUTTON_LEFT)
+#define DOOMBUTTON_MAP     SHIFTED(BUTTON_DOWN)
 
 #elif CONFIG_KEYPAD == HM801_PAD
 #define DOOMBUTTON_UP      BUTTON_UP
@@ -722,6 +726,37 @@ static inline unsigned int read_scroll_wheel(void)
 }
 #endif
 
+#ifdef DOOMBUTTON_SHIFT
+/*
+ * Converts buttons to their second function while the shift button (POWER) is
+ * pressed.
+ *
+ * A button gets its function at the moment when it is pressed. It keeps this
+ * function until it is released. So the player continues to walk while the
+ * user presses the shift button to open a door. In the menu, the shift button
+ * has only its second function.
+ *
+ * buttons: the pressed buttons
+ * Returns the pressed buttons. A button in its second function is moved to
+ * SHIFTED().
+ */
+
+static unsigned int shift_buttons(unsigned int buttons)
+{
+   static unsigned int held, shifted;
+   unsigned int pressed = buttons & ~held;
+
+   if (held & DOOMBUTTON_SHIFT)
+      shifted |= pressed;
+   else if (menuactive)
+      shifted |= pressed & DOOMBUTTON_SHIFT;
+   shifted &= buttons;
+   held = buttons;
+
+   return (buttons & ~shifted) | SHIFTED(shifted);
+}
+#endif
+
 static inline void getkey()
 {
    event_t event;
@@ -793,6 +828,9 @@ static inline void getkey()
    newbuttonstate = rb->button_status();
 #ifdef DOOMBUTTON_SCROLLWHEEL
    newbuttonstate |= read_scroll_wheel();
+#endif
+#ifdef DOOMBUTTON_SHIFT
+   newbuttonstate = shift_buttons(newbuttonstate);
 #endif
 
    if(newbuttonstate==oldbuttonstate) /* Don't continue, nothing left to do */
