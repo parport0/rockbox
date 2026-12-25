@@ -64,7 +64,11 @@ bool call_storage_idle_notifys(bool force)
         if (TIME_BEFORE(current_tick,lock_until) )
             return false;
     }
+#ifdef HAVE_HARD_POWEROFF
+    lock_until = current_tick + 3*HZ;
+#else
     lock_until = current_tick + 30*HZ;
+#endif
 
     send_event(DISK_EVENT_SPINUP, NULL);
 

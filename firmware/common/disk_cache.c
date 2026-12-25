@@ -289,6 +289,34 @@ void dc_commit_all(IF_MV_NONVOID(int volume))
 {
     DEBUGF("dc_commit_all()\n");
 
+#ifdef HAVE_HARD_POWEROFF
+    /* Write in the order of the sectors. The FAT is then written before the
+     * directories. This order is safe if the power fails between the two
+     * writes: some clusters are marked as used but belong to no file, which
+     * does no harm.
+     *
+     * In the opposite order, a directory entry could use clusters that the FAT
+     * marks as free. Another file could then use the same clusters. */
+    while (1)
+    {
+        struct disk_cache_entry *first = NULL;
+
+        FOR_EACH_BITARRAY_SET_BIT(&CACHE_VOL_MAP(volume), index)
+        {
+            struct disk_cache_entry *dce = &cache_entry[index];
+            if ((dce->flags & DCE_DIRTY) &&
+                (!first || dce->sector < first->sector))
+                first = dce;
+        }
+
+        if (!first)
+            break;
+
+        dc_writeback_callback(IF_MV(volume,) first->sector,
+                              cache_buffer[DCIDX_FROM_DCE(first)]);
+        first->flags &= ~DCE_DIRTY;
+    }
+#else
     FOR_EACH_BITARRAY_SET_BIT(&CACHE_VOL_MAP(volume), index)
     {
         struct disk_cache_entry *dce = &cache_entry[index];
@@ -301,6 +329,7 @@ void dc_commit_all(IF_MV_NONVOID(int volume))
             dce->flags = flags & ~DCE_DIRTY;
         }
     }
+#endif /* HAVE_HARD_POWEROFF */
 }
 
 /* discard all cache entries from the specified volume */

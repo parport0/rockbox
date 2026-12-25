@@ -481,6 +481,13 @@ static bool clean_shutdown(enum shutdown_type sd_type,
             voice_wait();
         }
 
+#ifdef HAVE_HARD_POWEROFF
+        /* The user must still use the power switch. Wait before the display
+         * goes off, so the user can read the message. */
+        if (sd_type == SHUTDOWN_POWER_OFF)
+            sleep(2*HZ);
+#endif
+
         shutdown_hw(sd_type);
     }
     return false;

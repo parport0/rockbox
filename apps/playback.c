@@ -3238,6 +3238,38 @@ static void audio_stop_playback(void)
     add_playbacklog(NULL); /* flush playback log */
 }
 
+#ifdef HAVE_HARD_POWEROFF
+#define RESUME_SAVE_INTERVAL (30*HZ)
+
+/*
+ * Saves the position in the current track. Playback can then resume there
+ * after a loss of power. Without this function, Rockbox only saves the
+ * position at the start and at the end of a track.
+ *
+ * now: true: always save. false: save only during playback, at most once per
+ *      RESUME_SAVE_INTERVAL.
+ */
+static void save_resume_position(bool now)
+{
+    static long next_save;
+
+    if (play_status == PLAY_STOPPED || skip_pending != TRACK_SKIP_NONE ||
+        ff_rw_mode)
+        return;
+
+    if (!now && (play_status != PLAY_PLAYING ||
+                 TIME_BEFORE(current_tick, next_save)))
+        return;
+
+    struct mp3entry *id3 = valid_mp3entry(id3_get(PLAYING_ID3));
+    if (id3)
+    {
+        next_save = current_tick + RESUME_SAVE_INTERVAL;
+        playlist_update_resume_info(id3);
+    }
+}
+#endif /* HAVE_HARD_POWEROFF */
+
 /* Pause the playback of the current track
    (Q_AUDIO_PAUSE) */
 static void audio_on_pause(bool pause)
@@ -3265,6 +3297,11 @@ static void audio_on_pause(bool pause)
         /* Not in ff/rw mode - can actually change the audio state now */
         pcmbuf_pause(pause);
     }
+
+#ifdef HAVE_HARD_POWEROFF
+    if (pause)
+        save_resume_position(true);
+#endif
 }
 
 /* Skip a certain number of tracks forwards or backwards
@@ -3783,8 +3820,17 @@ void audio_playback_handler(struct queue_event *ev)
 
         /* Idle states */
         default:
+#ifdef HAVE_HARD_POWEROFF
+            if (play_status == PLAY_PLAYING)
+                queue_wait_w_tmo(&audio_queue, ev, RESUME_SAVE_INTERVAL);
+            else
+#endif
             queue_wait(&audio_queue, ev);
         }
+
+#ifdef HAVE_HARD_POWEROFF
+        save_resume_position(false);
+#endif
     } /* end while */
 }
 

@@ -93,7 +93,14 @@ static long lasttime = 0;
 
 /* flush system_status more often for spinning harddisks as we may not be able
  * to spin up at shutdown in order to save so keep the gap minimal */
-#if CONFIG_STORAGE_HAS(ATA)
+#if defined(HAVE_HARD_POWEROFF)
+/*
+ * This player has no shutdown at which Rockbox can save its state. So save
+ * soon after each change. Rockbox saves only when the storage is idle, which
+ * limits the number of writes.
+ */
+#define SYSTEM_STATUS_UPDATE_TICKS (HZ)
+#elif CONFIG_STORAGE_HAS(ATA)
 #define SYSTEM_STATUS_UPDATE_TICKS (HZ * 60 * 5) /* flush every 5 minutes */
 #else
 #define SYSTEM_STATUS_UPDATE_TICKS (HZ * 60 * 15) /* flush every 15 minutes */
@@ -132,6 +139,38 @@ static char *debug_get_flags(uint32_t flags);
 
 static void debug_available_settings(void);
 
+#ifdef HAVE_HARD_POWEROFF
+/*
+ * Marks a complete settings file. The power can fail while Rockbox writes the
+ * file.
+ *
+ * The first line and the last line of the file contain the same number. Each
+ * save uses a new number. If the two numbers are different, the end of the
+ * file is missing or it is from an older save.
+ */
+#define SAVE_MARK_FMT "# save %08lx\r\n"
+#define SAVE_MARK_LEN 17
+
+/* Checks if a settings file is complete. Returns false if the file does not
+ * exist. */
+static bool is_saved_completely(const char *filename)
+{
+    char first[SAVE_MARK_LEN], last[SAVE_MARK_LEN];
+    int fd = open(filename, O_RDONLY);
+    if (fd < 0)
+        return false;
+
+    bool ok = ffilesize(fd) >= 2*SAVE_MARK_LEN &&
+        read(fd, first, SAVE_MARK_LEN) == SAVE_MARK_LEN &&
+        lseek(fd, -SAVE_MARK_LEN, SEEK_END) >= 0 &&
+        read(fd, last, SAVE_MARK_LEN) == SAVE_MARK_LEN &&
+        !memcmp(first, "# save ", 7) &&
+        !memcmp(first, last, SAVE_MARK_LEN);
+    close(fd);
+    return ok;
+}
+#endif /* HAVE_HARD_POWEROFF */
+
 static void rename_temp_file(const char *tempfile,
                             const char *file,
                             const char *oldfile)
@@ -140,6 +179,10 @@ static void rename_temp_file(const char *tempfile,
      * if oldfile is supplied     -- Rename file to oldfile
      * if tempfile does exist     -- Rename tempfile to file
     */
+#ifdef HAVE_HARD_POWEROFF
+    if (!is_saved_completely(tempfile))
+        return; /* the next save overwrites this file */
+#endif
     if (file_exists(tempfile))
     {
         if (oldfile != NULL && file_exists(file))
@@ -635,6 +678,11 @@ static bool settings_write_config(const char* filename, int options)
     if (fd < 0)
         return false;
 
+#ifdef HAVE_HARD_POWEROFF
+    const unsigned long mark = current_tick;
+    fdprintf(fd, SAVE_MARK_FMT, mark);
+#endif
+
     if (options != SETTINGS_SAVE_RESUMEINFO)
     {
         fdprintf(fd, "# .cfg file created by rockbox %s - "
@@ -700,6 +748,9 @@ static bool settings_write_config(const char* filename, int options)
         /* add openplugin entries to the open settings file */
         open_plugin_export(fd);
     }
+#endif
+#ifdef HAVE_HARD_POWEROFF
+    fdprintf(fd, SAVE_MARK_FMT, mark);
 #endif
     close(fd);
     return true;
