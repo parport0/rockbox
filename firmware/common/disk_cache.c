@@ -99,7 +99,7 @@ struct mutex disk_cache_mutex SHAREDBSS_ATTR;
 
 /* get the cache index from a pointer to a buffer */
 #define DCIDX_FROM_BUF(buf) \
-    ((uint8_t (*)[DC_CACHE_BUFSIZE])(buf) - cache_buffer)
+    (((uintptr_t)(buf) - (uintptr_t)cache_buffer) / DC_CACHE_BUFSIZE)
 
 #define DCIDX_FROM_DCE(dce) \
     ((dce) - cache_entry)
