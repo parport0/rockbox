@@ -32,6 +32,10 @@
 #include "logf.h"
 #include "rbversion.h"
 
+#ifdef HAVE_BOOT_GUARD
+#include "boot-guard-rp2350.h"
+#endif
+
 #ifdef HAVE_RB_BACKTRACE
 #include "gcc_extensions.h"
 #include "backtrace.h"
@@ -93,6 +97,12 @@ void panicf( const char *fmt, ...)
     va_start( ap, fmt );
     vsnprintf( panic_buf, sizeof(panic_buf), fmt, ap );
     va_end( ap );
+
+#ifdef HAVE_BOOT_GUARD
+    /* Record the panic before the first access to the display. The display can
+     * be the cause of the panic. */
+    boot_guard_panic(panic_buf);
+#endif
 
     lcd_set_viewport(NULL);
 

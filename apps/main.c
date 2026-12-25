@@ -77,6 +77,9 @@
 #include "bootchart.h"
 #include "logdiskf.h"
 #include "bootdata.h"
+#ifdef HAVE_BOOT_GUARD
+#include "boot-guard-rp2350.h"
+#endif
 #if defined(HAVE_DEVICEDATA)
 #include "devicedata.h"
 #endif
@@ -243,6 +246,9 @@ int main(void)
     validate_start_directory_init();
     /* no calls INIT_ATTR functions after this point anymore!
      * see definition of INIT_ATTR in config.h */
+#ifdef HAVE_BOOT_GUARD
+    boot_guard_started();
+#endif
     CHART(">root_menu");
     root_menu();
 }

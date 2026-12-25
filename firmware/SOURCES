@@ -2192,6 +2192,7 @@ target/arm/stm32/usb-stm32h7.c
 #if CONFIG_CPU == RP2350
 target/arm/rp2350/crt0-rp2350.S
 target/arm/rp2350/vectors-rp2350.S
+target/arm/rp2350/boot-guard-rp2350.c
 #ifndef BOOTLOADER
 target/arm/rp2350/debug-rp2350.c
 #endif
