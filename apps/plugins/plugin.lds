@@ -138,6 +138,33 @@ OUTPUT_FORMAT(elf32-littlemips)
 #define DRAMORIG STM32_SDRAM1_BASE
 #define DRAMSIZE (MEMORYSIZE * 0x100000) - PLUGIN_BUFFER_SIZE - CODEC_SIZE
 
+#elif CONFIG_CPU == RP2350
+#define DRAMORIG RP2350_PSRAM_BASE
+#define DRAMSIZE (MEMORYSIZE * 0x100000) - PLUGIN_BUFFER_SIZE - CODEC_SIZE
+#define IRAMORIG RP2350_CODEC_RAM_BASE
+#define IRAMSIZE RP2350_CODEC_RAM_SIZE
+
+#ifdef CODEC
+/*
+ * Run codecs completely from IRAM, because PSRAM is slow. An access of 8 bytes
+ * that is not in the cache takes about 60 CPU cycles.
+ *
+ * Some codecs are too large for IRAM. The files in this list keep their data
+ * in PSRAM. Only the data that is marked for IRAM goes there.
+ */
+#define CODEC_IN_IRAM
+#define CODEC_DRAM_DATA(sections) \
+        *libfaad.a:*(sections) \
+        *libwma.a:*(sections) \
+        *libwmapro.a:*(sections) \
+        *cRSID.a:*(sections) \
+        *libemu2413.a:*(sections) \
+        *libkss.a:*(sections) \
+        *libvgm.a:*(sections) \
+        *kss.o(sections) \
+        *vgm.o(sections)
+#endif
+
 #elif CONFIG_CPU == ATJ213X
 #define DRAMORIG 0xc0000000
 #define DRAMSIZE (MEMORYSIZE * 0x100000) - PLUGIN_BUFFER_SIZE - CODEC_SIZE
@@ -203,9 +230,15 @@ MEMORY
 #endif
 }
 
-/* ColdFire assembly always uses the IRAM sections. Without IRAM, which on
- * ColdFire is only the RBVP target, place them with the rest. */
-#if !defined(USE_IRAM) && defined(CPU_COLDFIRE)
+/*
+ * ColdFire assembly code always uses the IRAM sections. ColdFire targets
+ * without IRAM (only the RBVP target) must place these sections with the other
+ * sections.
+ *
+ * On the RP2350, codecs have IRAM and plugins do not. Some plugins link codec
+ * libraries, so they need the same solution.
+ */
+#if !defined(USE_IRAM) && (defined(CPU_COLDFIRE) || CONFIG_CPU == RP2350)
 #define IRAM_SECTIONS_IN_RAM
 #endif
 
@@ -304,7 +337,13 @@ SECTIONS
 
     .text :
     {
+#ifdef CODEC_IN_IRAM
+        /* codec_start() copies the other code to IRAM, so it cannot be in IRAM
+         * itself */
+        *codec_crt0*(.text*)
+#else
         *(.text*)
+#endif
 #ifdef IRAM_SECTIONS_IN_RAM
         *(.icode)
 #endif
@@ -316,7 +355,11 @@ SECTIONS
 
     .rodata :
     {
+#ifdef CODEC_IN_IRAM
+        CODEC_DRAM_DATA(.rodata*)
+#else
         *(.rodata*)
+#endif
 #ifdef IRAM_SECTIONS_IN_RAM
         *(.irodata)
 #endif
@@ -324,7 +367,15 @@ SECTIONS
 
     .data :
     {
+#ifdef CODEC_IN_IRAM
+        /* Rockbox sets the pointer to the codec API before codec_start()
+         * copies the data to IRAM. In IRAM, the copy would overwrite the
+         * pointer. */
+        *codec_crt0*(.data*)
+        CODEC_DRAM_DATA(.data*)
+#else
         *(.data*)
+#endif
 #ifdef IRAM_SECTIONS_IN_RAM
         *(.idata)
 #endif
@@ -364,8 +415,12 @@ SECTIONS
     {
     	plugin_bss_start = .;
     	_plugin_bss_start = .;
+#ifdef CODEC_IN_IRAM
+        CODEC_DRAM_DATA(.bss*)
+#else
         *(.bss*)
         *(COMMON)
+#endif
 #ifdef IRAM_SECTIONS_IN_RAM
         *(.ibss)
 #endif
@@ -419,6 +474,12 @@ SECTIONS
         *(.icode)
         *(.irodata)
         *(.idata)
+#ifdef CODEC_IN_IRAM
+        *(.text*)
+        *(.rodata*)
+        *(.data*)
+        . = ALIGN(4);
+#endif
         iramend = .;
     } > PLUGIN_IRAM
     iramcopy = LOADADDR(.iram);
@@ -427,6 +488,10 @@ SECTIONS
     {
         iedata = .;
         *(.ibss)
+#ifdef CODEC_IN_IRAM
+        *(.bss*)
+        *(COMMON)
+#endif
         . = ALIGN(0x4);
         iend = .;
     } > PLUGIN_IRAM

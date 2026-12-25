@@ -20,7 +20,10 @@
 #ifndef __ROLO_H__
 #define __ROLO_H__
 
-#if (CONFIG_PLATFORM & PLATFORM_NATIVE) || defined(BOOTFILE)
+/* ROLO starts a firmware from a file in RAM. The RP2350 runs its firmware from
+ * flash, so ROLO is not possible. */
+#if ((CONFIG_PLATFORM & PLATFORM_NATIVE) && CONFIG_CPU != RP2350) || \
+    defined(BOOTFILE)
 #define HAVE_ROLO
 #endif
 

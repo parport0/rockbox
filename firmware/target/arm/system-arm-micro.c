@@ -72,4 +72,6 @@ void securefault_handler(void) ATTR_IRQ_HANDLER;
  */
 #if CONFIG_CPU == STM32H743
 # include "irqhandlers-stm32h743.c"
+#elif CONFIG_CPU == RP2350
+# include "irqhandlers-rp2350.c"
 #endif

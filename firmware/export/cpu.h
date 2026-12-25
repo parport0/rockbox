@@ -62,6 +62,8 @@
 #include "x1600.h"
 #elif CONFIG_CPU == STM32H743
 #include "stm32h743.h"
+#elif CONFIG_CPU == RP2350
+#include "rp2350.h"
 #elif CONFIG_CPU == ATJ213X
 #include "atj213x.h"
 #elif CONFIG_CPU == RBVP_CPU

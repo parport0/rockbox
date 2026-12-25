@@ -129,6 +129,7 @@
 #define X1000        1000
 #define X1600        1600
 #define STM32H743   32743
+#define RP2350       2350
 #define N10480H     10480
 #define TACHYON     4000
 #define ATJ213X      2130
@@ -1287,6 +1288,10 @@ Lyre prototype 1 */
 
 /* IMX233: core only */
 #elif (CONFIG_CPU == IMX233) && !defined(PLUGIN) && !defined(CODEC)
+# define USE_IRAM
+
+/* RP2350: core and codecs use IRAM, plugins do not */
+#elif (CONFIG_CPU == RP2350) && !defined(PLUGIN)
 # define USE_IRAM
 
 /* JZ47xx: core only */
