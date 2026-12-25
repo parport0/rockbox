@@ -740,7 +740,9 @@ long default_event_handler_ex(long event, void (*callback)(void *), void *parame
                     return SYS_FS_CHANGED;
             }
             system_flush();
+#ifdef BOOTFILE
             check_bootfile(true); /* state gotten in main.c:init() */
+#endif
             system_restore();
         }
             return SYS_FS_CHANGED;

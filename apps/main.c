@@ -772,7 +772,7 @@ static void init(void)
 #ifdef HAVE_LINEOUT_POWEROFF
     lineout_set(global_settings.lineout_active);
 #endif
-#ifdef HAVE_HOTSWAP_STORAGE_AS_MAIN
+#if defined(HAVE_HOTSWAP_STORAGE_AS_MAIN) && defined(BOOTFILE)
     CHART("<check_bootfile(false)");
     check_bootfile(false); /* remember write time and filesize */
     CHART(">check_bootfile(false)");
