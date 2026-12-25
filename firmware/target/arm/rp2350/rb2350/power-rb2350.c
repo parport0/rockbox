@@ -28,6 +28,7 @@
 #include "regs/cortex-m/cm_scb.h"
 #include "boot-guard-rp2350.h"
 #include "usb-console-rp2350.h"
+#include "usb-receive-rp2350.h"
 
 /* Standby reads the buttons every STANDBY_POLL_MS. A button must be pressed in
  * STANDBY_WAKE_POLLS consecutive reads to end standby. */
@@ -59,6 +60,9 @@ int _battery_voltage(void)
 
 void power_init(void)
 {
+#ifdef HAVE_USB_CONSOLE
+    usb_receive_init();
+#endif
 }
 
 /* Stops everything that standby does not need: the ADC, USB and the two PLLs.

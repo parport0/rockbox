@@ -27,8 +27,8 @@
  * accepts commands. The command "help" lists all commands.
  *
  * Only builds with the configure option --usb-console contain the console. Any
- * computer that the player is connected to can use it to press buttons and
- * read the screen.
+ * computer that the player is connected to can use it to press buttons, read
+ * the screen and store files.
  *
  * The console does not use the USB stack of Rockbox or the kernel. So it works
  * during the start, on the panic screen, and when threads hang.
@@ -54,6 +54,10 @@ void usb_console_poll(void);
 
 /* Returns true if a computer is connected and active (not suspended) */
 bool usb_console_connected(void);
+
+/* Allows the computer to continue the transfer of a file. Call it when
+ * usb_receive_ready() is true again. */
+void usb_console_resume(void);
 
 /* Returns the buttons that the "key" command holds down, as BUTTON_* bits */
 int usb_console_buttons(void);

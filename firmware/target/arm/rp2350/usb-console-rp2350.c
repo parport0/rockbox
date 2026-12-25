@@ -30,6 +30,7 @@
 #include "nvic-arm.h"
 #include "boot-guard-rp2350.h"
 #include "usb-console-rp2350.h"
+#include "usb-receive-rp2350.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -140,6 +141,7 @@ static struct
  */
 static bool initialized, configured, port_open;
 static bool in_busy;            /* an IN packet of EP_DATA is not sent yet */
+static bool out_held;           /* the computer must wait */
 static uint8_t in_pid, out_pid;
 
 /*
@@ -163,7 +165,7 @@ static uint32_t log_head, log_tail;
 static const uint8_t *dump;
 static uint32_t dump_left, dump_at;
 
-static char line[80];
+static char line[160];
 static unsigned int line_length;
 
 /* The button that the "key" command holds down, and the end time */
@@ -319,7 +321,7 @@ static void receive(void)
 static void set_configuration(int value)
 {
     configured = value != 0;
-    in_busy = false;
+    in_busy = out_held = false;
     in_pid = out_pid = 0;
 
     if (configured)
@@ -348,6 +350,8 @@ static void set_line_state(bool open)
         line_length = 0;
     }
 
+    if (!open)
+        usb_receive_abort();
     port_open = open;
     send_log();
 }
@@ -681,6 +685,8 @@ static void run_command(const char *cmd)
         dump_screen();
     else if (!strncmp(cmd, "key ", 4))
         press_key(cmd + 4);
+    else if (!strncmp(cmd, "put ", 4))
+        usb_receive_command(cmd + 4);
     else if (!strcmp(cmd, "standby"))
         sys_poweroff();
     else if (!strcmp(cmd, "reboot"))
@@ -692,7 +698,7 @@ static void run_command(const char *cmd)
         boot_guard_enter_bootloader(NULL);
     else if (!strcmp(cmd, "help"))
         usb_console_printf("status threads record screen "
-                           "key <1-6> [ms] standby reboot bootloader");
+                           "key <1-6> [ms] put standby reboot bootloader");
     /* Do not answer unknown commands. ModemManager on Linux sends modem
      * commands to each new serial port. An answer could look like the answer
      * of a modem. */
@@ -706,9 +712,8 @@ static void data_received(void)
     int count = USB_BUF_CTRL_OUT(EP_DATA) & USB_BUF_LENGTH;
     count = MIN(count, PACKET_SIZE);
     usb_ram_read(packet, DATA_OUT_BUF, count);
-    receive();
 
-    for (int i = 0; i < count; ++i)
+    for (int i = usb_receive_data(packet, count); i < count; ++i)
     {
         if (packet[i] == '\r' || packet[i] == '\n')
         {
@@ -722,6 +727,24 @@ static void data_received(void)
             line[line_length++] = packet[i];
         }
     }
+
+    /* The packet can be part of a file. If the file buffer is full, do not
+     * allow the next packet. usb_console_resume() allows it later. */
+    if (usb_receive_ready())
+        receive();
+    else
+        out_held = true;
+}
+
+void usb_console_resume(void)
+{
+    int irq = disable_irq_save();
+    if (out_held && configured && usb_receive_ready())
+    {
+        out_held = false;
+        receive();
+    }
+    restore_irq(irq);
 }
 
 /* Handles the events of the USB controller: bus reset, sent and received
@@ -736,6 +759,7 @@ static void handle_events(void)
         USB_ADDR_ENDP = 0;
         set_configuration(0);
         port_open = false;
+        usb_receive_abort();
         ep0.address = 0;
         ep0.in_data = ep0.line_coding = false;
     }

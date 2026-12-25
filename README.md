@@ -133,7 +133,15 @@ Some of the supported commands:
 | `record` | Shows where Rockbox was when it crashed or failed to start |
 | `screen` | Sends the contents of the display as raw pixels, for programs |
 | `key <1-6> [ms]` | Presses a button |
+| `put <size> <crc32> </path>` | Stores a file on the card |
 | `bootloader` | Starts the bootloader |
+
+`utils/rb2350/put.py` uses the `put` command; it can copy files to the card,
+at about 370 KB/s. It uses Python 3 and `pyserial`.
+
+```sh
+utils/rb2350/put.py song.mp3 /Music/song.mp3
+```
 
 ## Installing
 

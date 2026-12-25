@@ -81,8 +81,16 @@
  */
 #define USB_NONE
 
+/* The configure option --usb-console sets HAVE_USB_CONSOLE. The console has
+ * one thread, which receives files. See usb-receive-rp2350.h. */
+#ifdef HAVE_USB_CONSOLE
+#define USB_CONSOLE_THREADS 1
+#else
+#define USB_CONSOLE_THREADS 0
+#endif
+
 /* One thread puts the DAC to sleep, see pcm-rb2350.c */
-#define TARGET_EXTRA_THREADS 1
+#define TARGET_EXTRA_THREADS (1 + USB_CONSOLE_THREADS)
 
 /* Rockbox capabilities */
 #define HAVE_FAT16SUPPORT
