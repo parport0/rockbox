@@ -334,6 +334,7 @@
 #define LCD_HIBY_R1       74 /* as used by the HiBy R1 (native) */
 #define LCD_HX8347D       75 /* as used in the iriver E150 */
 #define LCD_RBVP          76 /* Rockbox virtual platform */
+#define LCD_RB2350V1      77 /* SSD1351, as used by the RB2350 v1 */
 
 /* LCD_PIXELFORMAT */
 #define HORIZONTAL_PACKING 1
@@ -663,6 +664,8 @@ Lyre prototype 1 */
 #include "config/erosqnative.h"
 #elif defined(ECHO_R1)
 #include "config/echor1.h"
+#elif defined(RB2350_V1)
+#include "config/rb2350v1.h"
 #elif defined(SURFANS_F28)
 #include "config/surfansf28.h"
 #elif defined(RG_NANO)

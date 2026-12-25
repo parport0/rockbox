@@ -245,6 +245,8 @@ struct sound_settings_info
 #include "erosqlinux_codec.h"
 #elif defined(HAVE_ECHOPLAYER_CODEC)
 #include "echoplayer_codec.h"
+#elif defined(HAVE_TAD5212)
+#include "tad5212.h"
 #elif defined(HAVE_HIBY_LINUX_CODEC)
 #include "hibylinux_codec.h"
 #elif defined(HAVE_TEAKLITE_CODEC)

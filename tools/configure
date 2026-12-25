@@ -628,6 +628,15 @@ armcortexm7cc () {
  endian="little"
 }
 
+armcortexm33cc () {
+ findarmgcc
+ # Do not use the FPU. Rockbox does not save the FPU registers during a thread
+ # switch.
+ GCCOPTS="$CCOPTS -mcpu=cortex-m33+nofp -mfloat-abi=soft"
+ GCCOPTIMIZE="-fomit-frame-pointer"
+ endian="little"
+}
+
 mipselcc () {
  prefixtools mipsel-elf-
  # mips is predefined, but we want it for paths. use __mips instead
@@ -1806,8 +1815,8 @@ cat <<EOF
  270) Echo R1 (WIP)        ==Surfans==           ==Hidizs==
                            280) F28 (WIP)        302) AP80 Pro Max (WIP)
 
-                           ==Nintendo==
-                           290) 3DS (WIP)
+ ==RB2350==                ==Nintendo==
+ 271) v1 (WIP)             290) 3DS (WIP)
 EOF
 
   buildfor=`input`;
@@ -4196,6 +4205,29 @@ fi
     # which adds quite a bit of unnecessary padding.
     GCCOPTS="-Wl,-z,max-page-size=4096 $GCCOPTS"
     USE_ELF="yes"
+    ;;
+
+    271|rb2350v1)
+    target_id=134
+    modelname="rb2350v1"
+    target="RB2350_V1"
+    memory=8
+    armcortexm33cc
+    appextra=""
+    plugins="yes"
+    tool="$rootdir/tools/mkuf2 "
+    output="rockbox.uf2"
+    sysfontbl="16-Terminus"
+    sysfont="12-Adobe-Helvetica"
+    # toolset is the tools within the tools directory that we build for
+    # this particular target.
+    toolset="$genericbitmaptools reggen mkuf2"
+    bmp2rb_mono="$rootdir/tools/bmp2rb -f 0"
+    bmp2rb_native="$rootdir/tools/bmp2rb -f 4"
+    # architecture, manufacturer and model for the target-tree build
+    t_cpu="arm"
+    t_manufacturer="rp2350"
+    t_model="rb2350"
     ;;
 
     280|surfansf28)

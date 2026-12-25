@@ -257,6 +257,8 @@ keymaps/keymap-sdl.c
 keymaps/keymap-fuzeplus.c
 #elif CONFIG_KEYPAD == RK27XX_GENERIC_PAD
 keymaps/keymap-rk27xx-generic.c
+#elif defined(RB2350_V1)
+keymaps/keymap-rb2350.c
 #elif CONFIG_KEYPAD == HM60X_PAD
 keymaps/keymap-hm60x.c
 #elif CONFIG_KEYPAD == HM801_PAD

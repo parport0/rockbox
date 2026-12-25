@@ -501,6 +501,10 @@ $releasenotes="/wiki/ReleaseNotes400";
         name => 'Hidizs AP80 Pro Max',
         status => 2,
     },
+    'rb2350v1' => {
+        name => 'RB2350 v1',
+        status => 1,
+    },
     'hibyr1native' => {
         name => 'Hiby R1 (native)',
         status => 1,

@@ -2202,6 +2202,18 @@ target/arm/rp2350/system-rp2350.c
 target/arm/rp2350/timer-rp2350.c
 #endif
 
+#if defined(RB2350_V1)
+target/arm/rp2350/rb2350/adc-rb2350.c
+target/arm/rp2350/rb2350/audiohw-rb2350.c
+target/arm/rp2350/rb2350/button-rb2350.c
+target/arm/rp2350/rb2350/lcd-rb2350.c
+target/arm/rp2350/rb2350/pcm-rb2350.c
+target/arm/rp2350/rb2350/power-rb2350.c
+target/arm/rp2350/rb2350/sd-rb2350.c
+target/arm/rp2350/rb2350/sd-spi-rb2350.c
+target/arm/rp2350/rb2350/ssd1351-rb2350.c
+#endif
+
 #if defined(IRIVER_E150)
 target/mips/atj213x/iriver-e150/button-e150.c
 target/mips/atj213x/iriver-e150/power-e150.c
