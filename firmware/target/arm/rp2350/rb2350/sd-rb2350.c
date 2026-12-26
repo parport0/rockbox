@@ -31,13 +31,15 @@
 #include <string.h>
 
 /*
- * Storage driver for the SD card, the part that does not depend on the bus:
+ * Storage driver for the SD card, the part that is the same for both bus
+ * modes:
  * - detect if a card is inserted or removed
  * - start the card before the first transfer
  * - repeat failed transfers
  * - the functions that Rockbox calls (sd_*)
  *
- * The transfers are in sd-spi-rb2350.c, see sd-bus-rb2350.h.
+ * The transfers are in sd-4bit-rb2350.c or sd-spi-rb2350.c, see
+ * sd-bus-rb2350.h.
  */
 
 /* After an unexpected loss of power, a card can need several seconds before it

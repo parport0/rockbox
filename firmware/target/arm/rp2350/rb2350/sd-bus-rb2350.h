@@ -22,10 +22,14 @@
 #include "sdmmc.h"
 
 /*
- * Interface between sd-rb2350.c and the code that talks to the SD card,
- * sd-spi-rb2350.c.
+ * Interface between sd-rb2350.c and the code that talks to the SD card.
  *
- * The error codes are negative. Each step that can fail has its own code.
+ * There are two versions of these functions. tools/configure selects one:
+ * - sd-4bit-rb2350.c: SD bus mode with 4 data lines. This is the default.
+ * - sd-spi-rb2350.c: SPI mode, with the option --sd-spi.
+ *
+ * The error codes are negative. Each step that can fail has its own code. The
+ * USB console prints the code if the card does not start.
  *
  * These functions have no lock. The caller must make sure that only one thread
  * uses them.
@@ -58,7 +62,8 @@ int sd_bus_card_init(tCardInfo *card);
  *
  * addr:  first block. For the unit see OCR_CCS.
  * count: number of blocks, at least 1
- * buf:   data, no alignment is necessary
+ * buf:   data. In 4 bit mode, transfers are faster if the buffer is aligned to
+ *        4 bytes.
  * Return 0 or a negative error code. After an error, call sd_bus_card_init().
  */
 int sd_bus_read(uint32_t addr, int count, uint8_t *buf);

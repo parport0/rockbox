@@ -75,6 +75,7 @@
 #define RESET_PADS_QSPI     (1u << 10)
 #define RESET_PIO0          (1u << 11)
 #define RESET_PIO1          (1u << 12)
+#define RESET_PIO2          (1u << 13)
 #define RESET_PLL_SYS       (1u << 14)
 #define RESET_PLL_USB       (1u << 15)
 #define RESET_SPI0          (1u << 18)
@@ -360,6 +361,8 @@
 #define DREQ_PIO0_TX0       0
 #define DREQ_PIO0_RX0       4
 #define DREQ_PIO1_TX0       8
+#define DREQ_PIO2_TX0       16
+#define DREQ_PIO2_RX0       20
 #define DREQ_SPI0_TX        24
 #define DREQ_SPI1_TX        26
 #define DREQ_SPI1_RX        27
@@ -369,7 +372,9 @@
 
 #define PIO0_BASE           0x50200000
 #define PIO1_BASE           0x50300000
+#define PIO2_BASE           0x50400000
 #define PIO_CTRL(b)         RP_REG((b) + 0x00)
+#define PIO_FSTAT(b)        RP_REG((b) + 0x04)
 #define PIO_FDEBUG(b)       RP_REG((b) + 0x08)
 #define PIO_TXF(b, sm)      RP_REG((b) + 0x10 + (sm) * 4)
 #define PIO_RXF(b, sm)      RP_REG((b) + 0x20 + (sm) * 4)
@@ -383,9 +388,14 @@
 #define PIO_CTRL_SM0_EN         (1u << 0)
 #define PIO_CTRL_SM0_RESTART    (1u << 4)
 #define PIO_CTRL_SM0_CLKDIV_RST (1u << 8)
+#define PIO_FSTAT_RXEMPTY0      (1u << 8)
+#define PIO_FSTAT_TXFULL0       (1u << 16)
 #define PIO_FDEBUG_TXSTALL0     (1u << 24)
 #define PIO_EXECCTRL_STALLED    (1u << 31)
 #define PIO_EXECCTRL_WRAP(bottom, top)  (((bottom) << 7) | ((top) << 12))
+#define PIO_EXECCTRL_JMP_PIN(pin)       ((uint32_t)(pin) << 24)
+#define PIO_SHIFTCTRL_PUSH_THRESH(n)    ((n) << 20)     /* 0 means 32 */
+#define PIO_SHIFTCTRL_PULL_THRESH(n)    ((n) << 25)
 #define PIO_SHIFTCTRL_FJOIN_TX  (1u << 30)
 #define PIO_SHIFTCTRL_FJOIN_RX  (1u << 31)
 #define PIO_SHIFTCTRL_AUTOPULL  (1u << 17)

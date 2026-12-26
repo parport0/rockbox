@@ -116,7 +116,7 @@ void power_off(void)
 #endif
     tick_start(STANDBY_POLL_MS);
 
-    RP_SET(RESETS_RESET) = RESET_DMA | RESET_I2C0 | RESET_PIO1 |
+    RP_SET(RESETS_RESET) = RESET_DMA | RESET_I2C0 | RESET_PIO1 | RESET_PIO2 |
                            RESET_SPI0 | RESET_SPI1 | RESET_TIMER1;
 
     if (!console)

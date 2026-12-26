@@ -61,7 +61,7 @@
 static enum rp2350_sys_clock sys_clock;
 
 /* The firmware never uses these clocks */
-#define UNUSED_CLOCKS_0     (CLK_EN0_SHA256 | CLK_EN0_PIO2 | CLK_EN0_I2C1 | \
+#define UNUSED_CLOCKS_0     (CLK_EN0_SHA256 | CLK_EN0_I2C1 | \
                              CLK_EN0_HSTX | CLK_EN0_GLITCH | CLK_EN0_PWM)
 #define UNUSED_CLOCKS_1     (CLK_EN1_UART | CLK_EN1_TRNG | CLK_EN1_TBMAN)
 
@@ -73,7 +73,7 @@ static enum rp2350_sys_clock sys_clock;
  * interrupts do not work, but the firmware does not use them.
  */
 #define SLEEP_CLOCKS_0      (CLK_EN0_IO | CLK_EN0_PADS | CLK_EN0_I2C0 | \
-                             CLK_EN0_ADC | CLK_EN0_PIO0)
+                             CLK_EN0_ADC | CLK_EN0_PIO0 | CLK_EN0_PIO2)
 #define SLEEP_CLOCKS_1      (CLK_EN1_XIP | CLK_EN1_SPI)
 
 /* Chip select pins of the flash and the PSRAM, as bits of SIO_GPIO_IN(1) */

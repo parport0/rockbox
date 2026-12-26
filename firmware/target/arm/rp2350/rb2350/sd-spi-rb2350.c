@@ -28,7 +28,8 @@
 #include <string.h>
 
 /*
- * SD card driver for SPI mode
+ * SD card driver for SPI mode. sd-4bit-rb2350.c is the alternative for SD
+ * bus mode.
  *
  * "SD specification" in the comments means the "SD Specifications Part 1,
  * Physical Layer Simplified Specification". It is free on sdcard.org. The

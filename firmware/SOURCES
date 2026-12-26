@@ -2215,7 +2215,11 @@ target/arm/rp2350/rb2350/lcd-rb2350.c
 target/arm/rp2350/rb2350/pcm-rb2350.c
 target/arm/rp2350/rb2350/power-rb2350.c
 target/arm/rp2350/rb2350/sd-rb2350.c
+#ifdef SD_SPI_MODE
 target/arm/rp2350/rb2350/sd-spi-rb2350.c
+#else
+target/arm/rp2350/rb2350/sd-4bit-rb2350.c
+#endif
 target/arm/rp2350/rb2350/ssd1351-rb2350.c
 #endif
 

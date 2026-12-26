@@ -45,8 +45,10 @@ Here is what I used:
     to skip the I2C setup. Volume control is done in Rockbox, not via some TAD5212-specific command,
     so the code should be portable otherwise.
 * **Storage**: microSD card, on [this breakout board](https://www.adafruit.com/product/4682)
-  * If considering another or no breakout board: the SD card is used in SPI mode.
-    You can even try soldering directly to one of the cheap microSD-to-SD adapters.
+  * If considering another or no breakout board: Rockbox will work fine with SD card in SPI mode,
+    the speed will be sufficient. The breakout I used is only necessary for SDIO,
+    because SDIO mode requires extra pullups. The code already supports both with build-time flags.
+    You can even try soldering directly to one of the cheap microSD-to-SD adapters, and use SPI mode.
     Internal pull-ups of the RP2350 will then be used, but it might work less reliably.
 * **Buttons**: Six, connected to a GPIO with one leg and to ground with another
   (+ separate power button included on the Pimoroni)
@@ -71,8 +73,9 @@ Here is what I used:
 
 ![Wiring of the board, the display, the DAC, the SD card, the buttons and the battery](docs/rb2350/wiring.svg)
 
-The dashed lines are optional. Without DET the player thinks that a card is always
-inserted.
+The dashed lines are optional, D1 and D2 are only needed in SDIO
+mode, not in [SPI mode](#with-the-sd-card-in-spi-mode). Without DET the player
+thinks that a card is always inserted.
 
 The pins are defined in `firmware/target/arm/rp2350/rb2350/gpio-target.h`, and can be
 changed there. The other properties of the player are in `firmware/export/config/rb2350v1.h`
@@ -155,6 +158,12 @@ mkdir build-bt && cd build-bt
                    --bluetooth=../pico-sdk
 make -j8 && make zip
 ```
+
+### With the SD card in SPI mode
+
+Pass `--sd-spi` to `tools/configure` to build with SD card in SPI mode.
+
+Otherwise, SDIO mode will be built in.
 
 ### With the debug USB console
 

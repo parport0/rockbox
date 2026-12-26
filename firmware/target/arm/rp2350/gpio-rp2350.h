@@ -27,6 +27,7 @@
 #define GPIO_FUNC_SIO   5
 #define GPIO_FUNC_PIO0  6
 #define GPIO_FUNC_PIO1  7
+#define GPIO_FUNC_PIO2  8
 #define GPIO_FUNC_XIP   9
 #define GPIO_FUNC_NULL  0x1f
 

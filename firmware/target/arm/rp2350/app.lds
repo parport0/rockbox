@@ -62,6 +62,7 @@ SECTIONS
         *pcm-rb2350.o(.text* .rodata*);
         *sd-rb2350.o(.text* .rodata*);
         *sd-spi-rb2350.o(.text* .rodata*);
+        *sd-4bit-rb2350.o(.text* .rodata*);
         *button-rb2350.o(.text*);
         *pcmbuf.o(.text*);
         *buffering.o(.text*);

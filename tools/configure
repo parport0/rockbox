@@ -1610,6 +1610,9 @@ help() {
                       pico-sdk with the submodules btstack and cyw43-driver.
                       Their licenses restrict the use and the distribution of
                       the build. See README.md.
+    --sd-spi          Use the SD card in SPI mode, for rb2350v1. The
+                      default is SD bus mode with 4 data lines, which is
+                      faster. SPI mode does not transfer data on D1 and D2.
     --usb-console     Add a debug console on a USB serial port, for
                       rb2350v1. Any computer that the player is connected
                       to can use it to control the player.
@@ -1640,6 +1643,7 @@ ARG_STACK_PROTECTOR=
 ARG_PLUGINS=
 ARG_BLUETOOTH=
 ARG_USB_CONSOLE=
+ARG_SD_SPI=
 err=
 for arg in "$@"; do
 	case "$arg" in
@@ -1672,6 +1676,7 @@ for arg in "$@"; do
         --compiler-prefix=*)   ARG_COMPILER_PREFIX=`echo "$arg" | cut -d = -f 2`;;
         --bluetooth=*) ARG_BLUETOOTH=`echo "$arg" | cut -d = -f 2`;;
         --usb-console) ARG_USB_CONSOLE=1;;
+        --sd-spi)     ARG_SD_SPI=1;;
 		--help)       help;;
 		*)            err=1; echo "[ERROR] Option '$arg' unsupported";;
 	esac
@@ -5128,6 +5133,14 @@ if [ -n "$ARG_USB_CONSOLE" ]; then
     exit 1
   fi
   extradefines="$extradefines -DHAVE_USB_CONSOLE"
+fi
+
+if [ -n "$ARG_SD_SPI" ]; then
+  if [ "$t_manufacturer" != "rp2350" ] || [ "$simulator" = "yes" ]; then
+    echo "[ERROR] --sd-spi is only for rb2350v1, not simulated"
+    exit 1
+  fi
+  extradefines="$extradefines -DSD_SPI_MODE"
 fi
 
 if [ -n "$ARG_BLUETOOTH" ]; then
