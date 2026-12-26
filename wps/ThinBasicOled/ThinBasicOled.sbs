@@ -1,0 +1,109 @@
+# Thin Basic OLED
+# Based on Thin Basic 1.6 by Drew Vosburg
+# ThinBasicOled.cfg lists the changes
+#
+#Clear Default Status Bar
+%wd
+#Draw Status Bar Background
+%V(0,0,-,11,-)
+#
+%Fl(2,12-Adobe-Helvetica.fnt,30)
+# ***** PRELOAD IMAGES *****
+%xl(i,playback.bmp,1,2,7)
+%xl(s,shuffle.bmp,12,2)
+%xl(v,volume.bmp,0,0,4)
+%xl(r,repeat.bmp,0,0,4)
+%xl(b,battery.bmp,0,0,13)
+%xl(h,values.bmp,0,0,2)
+%xl(p,percent.bmp,0,0)
+%xl(N,numbers.bmp,0,0,11)
+%xl(V,negative.bmp,0,0)
+%xl(T,warning.bmp,0,0)
+%xl(L,lock.bmp,0,0)
+%xl(E,spacer.bmp,0,0)
+#
+# ***** CONDITIONALS *****
+#Playback Mode Icons
+%?mp<%xd(ia)|%xd(ib)|%xd(ic)|%xd(id)|%xd(ie)|%xd(if)|%xd(ic)|%xd(ig)|%xd(ig)>
+#Arrange Shuffle and Repeat Icons
+%?if(%mp,<=,5)<%?ps<%xd(s)%?mm<|%Vd(P)>|%?mm<|%Vd(p)>>>
+#Volume
+%?St(volume display)<%Vd(V)|%Vd(v)>
+#Check for Graphic or Numeric Battery percentage
+%?St(battery display)<%?bc<|%Vd(B)>|%?bc<|%?if(%bl,<,100)<%Vd(b)|%Vd(F)>>>
+#Main menu: with the bottom info. Other lists use the full height.
+%?cs<%VI(M)%Vd(m)|%VI(L)>
+#
+# ***** VIEWPORTS *****
+#
+#Only Repeat
+%Vl(p,12,2,20,6,-)
+%al%?mm<|%xd(ra)|%xd(rb)|%xd(rc)|%xd(rd)>
+#Repeat and Shuffle
+%Vl(P,23,2,20,6,-)
+%al%?mm<|%xd(ra)|%xd(rb)|%xd(rc)|%xd(rd)>
+#Volume Warning Color
+%V(-13,2,12,7,-)
+%?if(%pv,>,0)<%xd(T)>
+#Hold Icon
+%V(-41,2,6,7,-)
+%?mh<%xd(L)|%xd(E)>
+#Charging
+%Vl(H,-32,1,17,9,-)
+%?if(%bl,=,100)<%?St(battery display)<%xd(hb)>|%xd(ha)>
+#"100%"
+%Vl(F,-32,1,17,9,-)
+%xd(hb)
+#Graphic Battery
+%Vl(B,-32,1,17,9,-)
+%?if(%bl,<=,5)<%t(0.5)%xd(bm);%t(0.5)%xd(E);|%?if(%bl,<=,10)<%xd(bl)|%?if(%bl,<=,18)<%xd(bk)|%?if(%bl,<=,26)<%xd(bj)|%?if(%bl,<=,34)<%xd(bi)|%?if(%bl,<=,42)<%xd(bh)|%?if(%bl,<=,50)<%xd(bg)|%?if(%bl,<=,58)<%xd(bf)|%?if(%bl,<=,66)<%xd(be)|%?if(%bl,<=,74)<%xd(bd)|%?if(%bl,<=,82)<%xd(bc)|%?if(%bl,<=,90)<%xd(bb)|%xd(ba)>>>>>>>>>>>>
+# ***** NUMERIC BATTERY *****
+#Spacer
+%Vl(b,-32,2,2,7,-)
+%xd(E)
+%Vl(b,-32,1,17,1,-)
+%xd(E)
+%Vl(b,-32,9,17,1,-)
+%xd(E)
+#Percent sign "%"
+%Vl(b,-20,2,5,7,-)
+%xd(p)
+#Tens
+%Vl(b,-30,2,5,7,-)
+%?bc<|%?if(%bl,>=,90)<%xd(Nj)|%?if(%bl,>=,80)<%xd(Ni)|%?if(%bl,>=,70)<%xd(Nh)|%?if(%bl,>=,60)<%xd(Ng)|%?if(%bl,>=,50)<%xd(Nf)|%?if(%bl,>=,40)<%xd(Ne)|%?if(%bl,>=,30)<%xd(Nd)|%?if(%bl,>=,20)<%xd(Nc)|%?if(%bl,>=,10)<%xd(Nb)|%xd(Nk)>>>>>>>>>>
+#Ones
+%Vl(b,-25,2,5,7,-)
+%?bc<|%?bl<|%xd(Na)|%xd(Nb)|%xd(Nc)|%xd(Nd)|%xd(Ne)|%xd(Nf)|%xd(Ng)|%xd(Nh)|%xd(Ni)|%xd(Nj)|%xd(Na)|%xd(Nb)|%xd(Nc)|%xd(Nd)|%xd(Ne)|%xd(Nf)|%xd(Ng)|%xd(Nh)|%xd(Ni)|%xd(Nj)|%xd(Na)|%xd(Nb)|%xd(Nc)|%xd(Nd)|%xd(Ne)|%xd(Nf)|%xd(Ng)|%xd(Nh)|%xd(Ni)|%xd(Nj)|%xd(Na)|%xd(Nb)|%xd(Nc)|%xd(Nd)|%xd(Ne)|%xd(Nf)|%xd(Ng)|%xd(Nh)|%xd(Ni)|%xd(Nj)|%xd(Na)|%xd(Nb)|%xd(Nc)|%xd(Nd)|%xd(Ne)|%xd(Nf)|%xd(Ng)|%xd(Nh)|%xd(Ni)|%xd(Nj)|%xd(Na)|%xd(Nb)|%xd(Nc)|%xd(Nd)|%xd(Ne)|%xd(Nf)|%xd(Ng)|%xd(Nh)|%xd(Ni)|%xd(Nj)|%xd(Na)|%xd(Nb)|%xd(Nc)|%xd(Nd)|%xd(Ne)|%xd(Nf)|%xd(Ng)|%xd(Nh)|%xd(Ni)|%xd(Nj)|%xd(Na)|%xd(Nb)|%xd(Nc)|%xd(Nd)|%xd(Ne)|%xd(Nf)|%xd(Ng)|%xd(Nh)|%xd(Ni)|%xd(Nj)|%xd(Na)|%xd(Nb)|%xd(Nc)|%xd(Nd)|%xd(Ne)|%xd(Nf)|%xd(Ng)|%xd(Nh)|%xd(Ni)|%xd(Nj)|%xd(Na)|%xd(Nb)|%xd(Nc)|%xd(Nd)|%xd(Ne)|%xd(Nf)|%xd(Ng)|%xd(Nh)|%xd(Ni)|%xd(Nj)|>>
+#
+# ***** NUMERIC VOLUME *****
+#Negative Sign
+%Vl(v,-13,2,2,7,-)
+%?if(%pv,>=,0)<%xd(Nk)|%xd(V)>
+#Tens
+%Vl(v,-11,2,5,7,-)
+%?if(%pv,<=,-80)<%xd(Ni)|%?if(%pv,<=,-70)<%xd(Nh)|%?if(%pv,<=,-60)<%xd(Ng)|%?if(%pv,<=,-50)<%xd(Nf)|%?if(%pv,<=,-40)<%xd(Ne)|%?if(%pv,<=,-30)<%xd(Nd)|%?if(%pv,<=,-20)<%xd(Nc)|%?if(%pv,<=,-10)<%xd(Nb)|%?if(%pv,=,-9)<%xd(Nj)|%?if(%pv,=,-8)<%xd(Ni)|%?if(%pv,=,-7)<%xd(Nh)|%?if(%pv,=,-6)<%xd(Ng)|%?if(%pv,=,-5)<%xd(Nf)|%?if(%pv,=,-4)<%xd(Ne)|%?if(%pv,=,-3)<%xd(Nd)|%?if(%pv,=,-2)<%xd(Nc)|%?if(%pv,=,-1)<%xd(Nb)|%?if(%pv,=,0)<%xd(Na)|%?if(%pv,=,1)<%xd(Nb)|%?if(%pv,=,2)<%xd(Nc)|%?if(%pv,=,3)<%xd(Nd)|%?if(%pv,=,4)<%xd(Ne)|%?if(%pv,=,5)<%xd(Nf)|%?if(%pv,=,6)<%xd(Ng)>>>>>>>>>>>>>>>>>>>>>>>>
+# ***** ONES *****
+# This conditional is necessary to work around the theme
+# hanging on load.  I don't know why it hung, but when the
+# conditionals were all on one big line, it was trouble...
+%Vl(v,-6,2,5,7,-)
+%?St(volume display)<|%?if(%pv,<,-40)<%Vd(A)|%?if(%pv,<=,-10)<%Vd(a)|%xd(Nk)>>>
+#-81 through -41
+%Vl(A,-6,2,5,7,-)
+%?St(volume display)<|%?if(%pv,=,-81)<%xd(Nb)|%?if(%pv,=,-80)<%xd(Na)|%?if(%pv,=,-79)<%xd(Nj)|%?if(%pv,=,-78)<%xd(Ni)|%?if(%pv,=,-77)<%xd(Nh)|%?if(%pv,=,-76)<%xd(Ng)|%?if(%pv,=,-75)<%xd(Nf)|%?if(%pv,=,-74)<%xd(Ne)|%?if(%pv,=,-73)<%xd(Nd)|%?if(%pv,=,-72)<%xd(Nc)|%?if(%pv,=,-71)<%xd(Nb)|%?if(%pv,=,-70)<%xd(Na)|%?if(%pv,=,-69)<%xd(Nj)|%?if(%pv,=,-68)<%xd(Ni)|%?if(%pv,=,-67)<%xd(Nh)|%?if(%pv,=,-66)<%xd(Ng)|%?if(%pv,=,-65)<%xd(Nf)|%?if(%pv,=,-64)<%xd(Ne)|%?if(%pv,=,-63)<%xd(Nd)|%?if(%pv,=,-62)<%xd(Nc)|%?if(%pv,=,-61)<%xd(Nb)|%?if(%pv,=,-60)<%xd(Na)|%?if(%pv,=,-59)<%xd(Nj)|%?if(%pv,=,-58)<%xd(Ni)|%?if(%pv,=,-57)<%xd(Nh)|%?if(%pv,=,-56)<%xd(Ng)|%?if(%pv,=,-55)<%xd(Nf)|%?if(%pv,=,-54)<%xd(Ne)|%?if(%pv,=,-53)<%xd(Nd)|%?if(%pv,=,-52)<%xd(Nc)|%?if(%pv,=,-51)<%xd(Nb)|%?if(%pv,=,-50)<%xd(Na)|%?if(%pv,=,-49)<%xd(Nj)|%?if(%pv,=,-48)<%xd(Ni)|%?if(%pv,=,-47)<%xd(Nh)|%?if(%pv,=,-46)<%xd(Ng)|%?if(%pv,=,-45)<%xd(Nf)|%?if(%pv,=,-44)<%xd(Ne)|%?if(%pv,=,-43)<%xd(Nd)|%?if(%pv,=,-42)<%xd(Nc)|%xd(Nb)>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#-40 through -10
+%Vl(a,-6,2,5,7,-)
+%?St(volume display)<|%?if(%pv,=,-40)<%xd(Na)|%?if(%pv,=,-39)<%xd(Nj)|%?if(%pv,=,-38)<%xd(Ni)|%?if(%pv,=,-37)<%xd(Nh)|%?if(%pv,=,-36)<%xd(Ng)|%?if(%pv,=,-35)<%xd(Nf)|%?if(%pv,=,-34)<%xd(Ne)|%?if(%pv,=,-33)<%xd(Nd)|%?if(%pv,=,-32)<%xd(Nc)|%?if(%pv,=,-31)<%xd(Nb)|%?if(%pv,=,-30)<%xd(Na)|%?if(%pv,=,-29)<%xd(Nj)|%?if(%pv,=,-28)<%xd(Ni)|%?if(%pv,=,-27)<%xd(Nh)|%?if(%pv,=,-26)<%xd(Ng)|%?if(%pv,=,-25)<%xd(Nf)|%?if(%pv,=,-24)<%xd(Ne)|%?if(%pv,=,-23)<%xd(Nd)|%?if(%pv,=,-22)<%xd(Nc)|%?if(%pv,=,-21)<%xd(Nb)|%?if(%pv,=,-20)<%xd(Na)|%?if(%pv,=,-19)<%xd(Nj)|%?if(%pv,=,-18)<%xd(Ni)|%?if(%pv,=,-17)<%xd(Nh)|%?if(%pv,=,-16)<%xd(Ng)|%?if(%pv,=,-15)<%xd(Nf)|%?if(%pv,=,-14)<%xd(Ne)|%?if(%pv,=,-13)<%xd(Nd)|%?if(%pv,=,-12)<%xd(Nc)|%?if(%pv,=,-11)<%xd(Nb)|%xd(Na)>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
+#Graphic Volume
+%Vl(V,-13,2,12,7,-)
+%?St(volume display)<%?pv<%xd(vd)|%xd(vd)|%xd(vc)|%xd(vc)|%xd(vb)|%xd(vb)|%xd(vb)|%xd(vb)|%xd(va)|%xd(va)%xd(va)|%xd(va)>>
+#Menu Viewport
+%Vi(-,0,13,-,-,1)
+%Vi(L,0,13,-,-,1)
+%Vi(M,0,13,-,97,1)
+#Divider
+%Vl(m,0,-18,-,2,-)
+%pb(0,0,-,2,-)
+#Bottom Info
+%Vl(m,0,-16,-,16,1)
+%?mp<%acRockbox|%s%ac%?ia<%ia|%?d(2)<%d(2)|%Sx(Unknown) %Sx(Artist)>> - %?it<%it|%fn>|%s%ac%?ia<%ia|%?d(2)<%d(2)|%Sx(Unknown) %Sx(Artist)>> - %?it<%it|%fn>|%s%ac%?ia<%ia|%?d(2)<%d(2)|%Sx(Unknown) %Sx(Artist)>> - %?it<%it|%fn>|%s%ac%?ia<%ia|%?d(2)<%d(2)|%Sx(Unknown) %Sx(Artist)>> - %?it<%it|%fn>|%s%ac%Sx(Recording)|%s%ac%Sx(Recording) Paused|%s%ac%?Tn<%Tf - %Tn|%tf FM>%?tx< - %ty - %tz|>|%s%ac%?Tn<%Tf - %Tn|%tf FM>%?tx< - %ty - %tz|>>

@@ -1,0 +1,68 @@
+# Thin Basic OLED
+# Based on Thin Basic 1.6 by Drew Vosburg
+# ThinBasicOled.cfg lists the changes
+#
+#Status Bar
+%we
+#Preload Small Font
+%Fl(2,12-Adobe-Helvetica.fnt,120)
+#
+#Album Art Conditional
+%?C<%Vd(y)|%Vd(n)>
+#Next song: with a cover, it replaces the album during the last 20 seconds. Without a cover, it has its own line.
+%?C<%?Fn<%?pE(20)<%Vd(g)|%Vd(h)>|%Vd(h)>|%?mh<%Vd(G)|%?pE(20)<%Vd(G)|>>>
+#Times or volume
+%?mv(2.0)<%Vd(u)|%Vd(t)>
+# ***** VIEWPORTS *****
+#Volume
+%Vl(u,3,-12,50,10,2)
+%al%Sx(Volume):
+%Vl(u,-63,-12,60,10,2)
+%ar%pv dB
+#Time Playing
+%Vl(t,3,-12,37,10,2)
+%al%pc
+#Total Time
+%Vl(t,-40,-12,37,10,2)
+%ar%pt
+#Playlist Position
+%Vl(t,40,-12,48,10,2)
+%ac%pp/%pe
+#"Next"
+%Vl(G,3,-36,25,15,2)
+%?Fn<%Sx(Next:)|>
+#Next Info
+%Vl(G,32,-36,93,15,2)
+%?Fn<%s%?Ia<%Ia - |>%?It<%It|%Fn>|>
+#Progress Bar
+%V(3,-18,122,5,-)
+%pb(0,0,-,5,-)
+#Volume Bar
+%?mv(2)<%pv(0,0,-,5,-)>
+# ***** NO ALBUM ART *****
+#Title
+%Vl(n,3,24,122,20,1)
+%s%ac%?it<%it|%fn>
+#Artist
+%Vl(n,3,48,122,20,1)
+%s%ac%?ia<%ia|%?d(2)<%d(2)|%Sx(Unknown) %Sx(Artist)>>
+#Album
+%Vl(n,3,-56,122,20,1)
+%s%ac%?id<%id|%?d(1)<%d(1)|%Sx(Unknown) %Sx(Album)>>
+# ***** YES ALBUM ART *****
+#Cover Art
+%Vl(y,3,12,122,53,1)
+%Cl(0,0,122,53,c,c)
+%Cd
+#Title
+%Vl(y,3,68,122,15,1)
+%s%ac%?it<%it|%fn>
+#Artist
+%Vl(y,3,82,122,12,2)
+%s%ac%?ia<%ia|%?d(2)<%d(2)|%Sx(Unknown) %Sx(Artist)>>
+#Album
+%Vl(h,3,95,122,12,2)
+%s%ac%?id<%id|%?d(1)<%d(1)|%Sx(Unknown) %Sx(Album)>>
+#Next song
+%Vl(g,3,95,122,12,2)
+%s%ac%Sx(Next:) %?It<%It|%Fn>

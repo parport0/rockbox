@@ -125,6 +125,17 @@ them together again unlocks them.
 
 The USB port only works for charging; to copy music over, the SD card has to be taken out.
 
+## Theme
+
+The build contains ThinBasicOled, a black theme with large text for the OLED display.
+It is available in Settings > Theme Settings > Browse Theme Files. The default is
+cabbiev2, the usual theme of Rockbox. The option `--no-extra-themes` of
+`tools/configure` leaves ThinBasicOled out of `rockbox.zip`.
+
+ThinBasicOled is a changed version of
+[Thin Basic](https://themes.rockbox.org/download.php?themeid=1270) by Drew
+Vosburg. See [Licenses](#licenses) below.
+
 ## Building
 
 You need the usual tools for building Rockbox (see `docs/README`) and
@@ -216,6 +227,11 @@ Rockbox is free software under the GNU General Public License, version 2 or late
 
 There is one file, `firmware/target/arm/rp2350/bluetooth/cyw43-rp2350.c`, based on
 similar code in pico-sdk by Raspberry Pi. It is licensed under BSD 3-Clause.
+
+The theme in `wps/ThinBasicOled` has the
+[Creative Commons Attribution-ShareAlike 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+license. Its original author is Drew Vosburg.
+The changes done here are listed in `wps/ThinBasicOled/ThinBasicOled.cfg`.
 
 A build **with Bluetooth** also contains software that is not free software:
 

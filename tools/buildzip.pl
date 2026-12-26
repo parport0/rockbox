@@ -679,6 +679,46 @@ sub buildzip {
         copy("$ROOT/wps/classic_statusbar.mono.sbs", "$temp_dir/wps/classic_statusbar.rsbs");
     }
 
+    # Add the themes that only this target has. The variable "extrathemes" in
+    # tools/configure lists their names. For each theme:
+    #
+    # 1. Copy its files from wps/<name>/ to the directories of the zip.
+    # 2. Convert the fonts that the theme uses.
+    #
+    # The standard themes do not use this code. They are listed in wps/WPSLIST,
+    # and wps/wpsbuild.pl writes a .cfg file for each of them, for all targets.
+    # wpsbuild.pl can only write some of the theme settings. For example, it
+    # cannot write "scrollbar width". A theme in wps/<name>/ has its own
+    # complete .cfg file.
+    foreach my $theme (split(' ', $ENV{EXTRA_THEMES} || '')) {
+        my $dir = "$ROOT/wps/$theme";
+        my %fonts;
+
+        glob_mkdir("$temp_dir/wps/$theme");
+        glob_copy("$dir/*.bmp", "$temp_dir/wps/$theme/");
+        unlink("$temp_dir/wps/$theme/icons.bmp");
+        glob_mkdir("$temp_dir/icons");
+        copy("$dir/icons.bmp", "$temp_dir/icons/$theme.bmp");
+        copy("$dir/$theme.wps", "$temp_dir/wps/$theme.wps");
+        copy("$dir/$theme.sbs", "$temp_dir/wps/$theme.sbs");
+        glob_mkdir("$temp_dir/themes");
+        copy("$dir/$theme.cfg", "$temp_dir/themes/$theme.cfg");
+
+        foreach my $file (glob("$dir/$theme.*")) {
+            open(my $in, '<', $file) or die "cannot read $file: $!";
+            while (<$in>) {
+                $fonts{$1} = 1 if (/^font:.*\/([^\/]+)\.fnt/ ||
+                                   /%Fl\(\d+,([^,\)]+)\.fnt/);
+            }
+            close($in);
+        }
+        glob_mkdir("$temp_dir/fonts");
+        foreach my $font (keys %fonts) {
+            system("$ROOT/tools/convbdf -f -o \"$temp_dir/fonts/$font.fnt\" \"$ROOT/fonts/$font.bdf\"") == 0
+                or die "cannot convert the font $font";
+        }
+    }
+
     # and the info file
     copy("rockbox-info.txt", "$temp_dir/rockbox-info.txt");
 

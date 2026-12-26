@@ -1616,6 +1616,8 @@ help() {
     --usb-console     Add a debug console on a USB serial port, for
                       rb2350v1. Any computer that the player is connected
                       to can use it to control the player.
+    --no-extra-themes Do not add the themes that only this target has to the
+                      zip. For rb2350v1 this is ThinBasicOled.
     --help            Shows this message (must not be used with other options)
 
 EOF
@@ -1644,6 +1646,7 @@ ARG_PLUGINS=
 ARG_BLUETOOTH=
 ARG_USB_CONSOLE=
 ARG_SD_SPI=
+ARG_EXTRA_THEMES=1
 err=
 for arg in "$@"; do
 	case "$arg" in
@@ -1677,6 +1680,7 @@ for arg in "$@"; do
         --bluetooth=*) ARG_BLUETOOTH=`echo "$arg" | cut -d = -f 2`;;
         --usb-console) ARG_USB_CONSOLE=1;;
         --sd-spi)     ARG_SD_SPI=1;;
+        --no-extra-themes) ARG_EXTRA_THEMES=0;;
 		--help)       help;;
 		*)            err=1; echo "[ERROR] Option '$arg' unsupported";;
 	esac
@@ -4244,6 +4248,8 @@ fi
     t_cpu="arm"
     t_manufacturer="rp2350"
     t_model="rb2350"
+    # Themes that only this target has. Each name is a directory in wps/.
+    extrathemes="ThinBasicOled"
     ;;
 
     280|surfansf28)
@@ -5127,6 +5133,10 @@ if test "$apps" = "apps"; then
   buildlangs="langs"
 fi
 
+if [ "$ARG_EXTRA_THEMES" = "0" ]; then
+  extrathemes=""
+fi
+
 if [ -n "$ARG_USB_CONSOLE" ]; then
   if [ "$t_manufacturer" != "rp2350" ] || [ "$simulator" = "yes" ]; then
     echo "[ERROR] --usb-console is only for rb2350v1, not simulated"
@@ -5291,6 +5301,7 @@ export ANDROID_PLATFORM_VERSION=${ANDROID_PLATFORM_VERSION}
 export TOOLSET=${toolset}
 export PIPER_MODEL_DIR=${PIPER_MODEL_DIR}
 export PICO_SDK=${pico_sdk}
+export EXTRA_THEMES=${extrathemes}
 export NO_UTF8PROC=${no_utf8proc}
 $CCACHE_ARG
 $LTO_ARG
