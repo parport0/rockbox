@@ -18,6 +18,7 @@
 #ifndef __RP2350_SYSTEM_TARGET_H__
 #define __RP2350_SYSTEM_TARGET_H__
 
+#define HAVE_TARGET_CORE_SLEEP
 #include "system-arm.h"
 #include "cpucache-arm.h"
 #include "cpu.h"
@@ -67,6 +68,24 @@ enum rp2350_sys_clock
 /* Changes the system clock. Interrupts are masked during the change. The speed
  * of all peripherals that use the system clock changes too. */
 void rp2350_set_sys_clock(enum rp2350_sys_clock clock);
+
+/*
+ * Waits for an interrupt and stops unused clocks during the wait.
+ *
+ * Call it with interrupts masked. The interrupt handler runs when the caller
+ * enables interrupts again.
+ */
+void rp2350_sleep(void);
+
+static inline void core_sleep(void)
+{
+    rp2350_sleep();
+    enable_irq();
+}
+
+/* Time in rp2350_sleep() since the start, in microseconds. Wraps to 0 after
+ * 2^32 us. */
+extern uint32_t rp2350_sleep_time;
 
 /*
  * Resets peripherals. Returns when they are ready.

@@ -632,6 +632,15 @@ static void show_status(void)
                        _battery_voltage(), battery_voltage(),
                        lcd_active() ? "on" : "off");
     usb_console_printf("I2S underruns: %d", pcm_underrun_count);
+
+    static uint32_t last_time, last_sleep;
+    uint32_t time = usec_timer(), slept = rp2350_sleep_time;
+    uint32_t load = 1000 - (uint64_t)(slept - last_sleep) * 1000 / (time - last_time);
+    usb_console_printf("processor load %lu.%lu%% in the last %lu s",
+                       (unsigned long)load / 10, (unsigned long)load % 10,
+                       (unsigned long)(time - last_time) / 1000000);
+    last_time = time;
+    last_sleep = slept;
 }
 
 /*

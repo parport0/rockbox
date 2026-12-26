@@ -54,6 +54,8 @@ Here is what I used:
     My player's six buttons is enough, but seven or eight would be better, for dedicated
     volume up / volume down buttons. My player is reusing the same Up/Dn for volume and menus.
 * **Battery**: LiPo, 400 mAh; charging handled by the Pimoroni board
+  * If considering different capacity: 400 mAh is enough for almost nine hours when playing
+    over Bluetooth.
 
 ## Wiring
 
@@ -170,7 +172,7 @@ Some of the supported commands:
 
 | Command | What it does |
 | --- | --- |
-| `status` | Shows the version, the battery and audio dropouts |
+| `status` | Shows the version, the battery, audio dropouts and the processor load |
 | `record` | Shows where Rockbox was when it crashed or failed to start |
 | `screen` | Sends the contents of the display as raw pixels, for programs |
 | `key <1-6> [ms]` | Presses a button |

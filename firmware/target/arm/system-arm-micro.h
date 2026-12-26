@@ -98,10 +98,12 @@ static inline unsigned long get_interrupt_number(void)
     return ipsr & 0x1ff;
 }
 
+#ifndef HAVE_TARGET_CORE_SLEEP
 static inline void core_sleep(void)
 {
     asm volatile ("wfi");
     enable_irq();
 }
+#endif
 
 #endif /* SYSTEM_ARM_MICRO_H */

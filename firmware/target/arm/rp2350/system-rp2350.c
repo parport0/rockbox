@@ -22,6 +22,7 @@
 #include "nvic-arm.h"
 #include "gpio-rp2350.h"
 #include "gpio-target.h"
+#include "dma-rp2350.h"
 #include "boot-guard-rp2350.h"
 #include "usb-console-rp2350.h"
 #include "regs/cortex-m/cm_scb.h"
@@ -58,6 +59,27 @@
 #define QMI_TX_NOPUSH           (1u << 20)
 
 static enum rp2350_sys_clock sys_clock;
+
+/* The firmware never uses these clocks */
+#define UNUSED_CLOCKS_0     (CLK_EN0_SHA256 | CLK_EN0_PIO2 | CLK_EN0_I2C1 | \
+                             CLK_EN0_HSTX | CLK_EN0_GLITCH | CLK_EN0_PWM)
+#define UNUSED_CLOCKS_1     (CLK_EN1_UART | CLK_EN1_TRNG | CLK_EN1_TBMAN)
+
+/*
+ * Clocks that rp2350_sleep() can stop. Only the processor needs them, or the
+ * DMA channels that rp2350_sleep() checks.
+ *
+ * Without these clocks, the pins keep their function and their level. Pin
+ * interrupts do not work, but the firmware does not use them.
+ */
+#define SLEEP_CLOCKS_0      (CLK_EN0_IO | CLK_EN0_PADS | CLK_EN0_I2C0 | \
+                             CLK_EN0_ADC | CLK_EN0_PIO0)
+#define SLEEP_CLOCKS_1      (CLK_EN1_XIP | CLK_EN1_SPI)
+
+/* Chip select pins of the flash and the PSRAM, as bits of SIO_GPIO_IN(1) */
+#define XIP_SELECTS         ((1u << 27) | (1u << (GPIO_PSRAM_CS - 32)))
+
+uint32_t rp2350_sleep_time;
 
 void rp2350_reset_block(uint32_t mask)
 {
@@ -135,6 +157,54 @@ void SRAM_CODE_ATTR rp2350_set_sys_clock(enum rp2350_sys_clock clock)
     sys_clock = clock;
 
     restore_irq(irq);
+}
+
+static inline bool dma_active(int ch)
+{
+    return DMA_CTRL_TRIG(ch) & DMA_CTRL_BUSY;
+}
+
+/*
+ * Waits for an interrupt. The kernel calls this function when no thread has
+ * work to do. During playback this happens many times per second.
+ *
+ * During the wait, stops the clocks in SLEEP_CLOCKS_0 and SLEEP_CLOCKS_1. If a
+ * DMA channel still needs one of these clocks, all clocks continue to run.
+ *
+ * Rejected alternative: the SLEEP state of the chip (RP2350 data sheet,
+ * section 6.5.2). It stops clocks by itself, but only when no DMA transfer is
+ * active. During playback through the DAC, the I2S output always has an active
+ * transfer. The chip would then never enter the SLEEP state.
+ */
+void SRAM_CODE_ATTR rp2350_sleep(void)
+{
+    uint32_t start = usec_timer();
+
+    if (dma_active(DMA_CH_LCD) || dma_active(DMA_CH_SD_TX) ||
+        dma_active(DMA_CH_SD_RX) || dma_active(DMA_CH_RADIO_TX) ||
+        dma_active(DMA_CH_RADIO_RX))
+    {
+        asm volatile ("wfi");
+    }
+    else
+    {
+        /* Wait until the flash and the PSRAM are deselected. The QMI deselects
+         * a chip some time after the last access. Without a clock, the PSRAM
+         * would stay selected, and it would lose its contents. */
+        while (~SIO_GPIO_IN(1) & XIP_SELECTS);
+
+        RP_CLR(CLK_WAKE_EN0) = SLEEP_CLOCKS_0;
+        RP_CLR(CLK_WAKE_EN1) = SLEEP_CLOCKS_1;
+        arm_dsb();
+        asm volatile ("wfi");
+        RP_SET(CLK_WAKE_EN1) = SLEEP_CLOCKS_1;
+        RP_SET(CLK_WAKE_EN0) = SLEEP_CLOCKS_0;
+        /* The read makes sure that the write is complete */
+        (void)CLK_WAKE_EN0;
+        arm_dsb();
+    }
+
+    rp2350_sleep_time += usec_timer() - start;
 }
 
 /*
@@ -330,6 +400,9 @@ void system_init(void)
     /* Enable a separate handler for each type of fault. Otherwise all faults
      * are reported as HardFault. */
     reg_writef(CM_SCB_SHCSR, USGFAULTENA(1), BUSFAULTENA(1), MEMFAULTENA(1));
+
+    RP_CLR(CLK_WAKE_EN0) = UNUSED_CLOCKS_0;
+    RP_CLR(CLK_WAKE_EN1) = UNUSED_CLOCKS_1;
 
     /* The radio stays off until the user switches Bluetooth on */
     gpio_init_output(GPIO_RADIO_ON, 0, PAD_DRIVE_4MA);
