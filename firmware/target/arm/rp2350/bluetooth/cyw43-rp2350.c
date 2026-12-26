@@ -72,7 +72,7 @@
 #include "cyw43_spi.h"
 #include "bt-port.h"
 
-/* 153.6 MHz / 2 / 2 cycles per bit = 38.4 MHz. The limit of the chip is
+/* 147.4 MHz / 2 / 2 cycles per bit = 36.9 MHz. The limit of the chip is
  * 50 MHz. */
 #define SPI_CLKDIV          2
 

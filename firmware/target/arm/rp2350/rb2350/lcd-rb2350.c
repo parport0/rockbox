@@ -39,7 +39,7 @@
 
 /* SPI clock = CPU_FREQ / SPI_CPSR_VAL / (SPI_SCR_VAL + 1) */
 #define SPI_CPSR_VAL    2
-#define SPI_SCR_VAL     (CPU_FREQ / SPI_CPSR_VAL / LCD_SPI_FREQ - 1)
+#define SPI_SCR_VAL     ((CPU_FREQ - 1) / SPI_CPSR_VAL / LCD_SPI_FREQ)
 
 static struct mutex lcd_mutex;      /* protects the bus and display_on */
 static struct semaphore dma_done;

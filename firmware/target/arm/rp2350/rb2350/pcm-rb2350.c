@@ -72,7 +72,12 @@ static uint32_t ring[2][RING_HALF_SIZE / sizeof(uint32_t)]
  *   bit before the first bit of a sample.
  * - DATA: the samples, highest bit first.
  *
- * Each sample has 32 bits. X counts them.
+ * The DAC works without its PLL only if BCLK is 256 times the sample rate.
+ * 256 / 2 channels = 128 bits per channel. The program sends the 32 bits of
+ * the sample and then 96 zeros.
+ *
+ * X counts the bits, first the bits of the sample and then the zeros. Y always
+ * contains I2S_PROGRAM_Y, the start value for the zeros.
  *
  * How to read the listing:
  * - Each line is one instruction. An instruction takes 1 PIO cycle. One bit
@@ -86,21 +91,31 @@ static const uint16_t i2s_program[] =
             /* left channel */
     0x6001, /* 0:  out  pins, 1         side 0b00      */
     0x0840, /* 1:  jmp  x--, 0          side 0b01      */
-    0x7001, /* 2:  out  pins, 1         side 0b10      */
-    0xf83e, /* 3:  set  x, 30           side 0b11      */
+    0xa003, /* 2:  mov  pins, null      side 0b00      */
+    0xa822, /* 3:  mov  x, y            side 0b01      */
+    0xa042, /* 4:  nop                  side 0b00      */
+    0x0844, /* 5:  jmp  x--, 4          side 0b01      */
+    0xb042, /* 6:  nop                  side 0b10      */
+    0xf83f, /* 7:  set  x, 31           side 0b11      */
             /* right channel */
-    0x7001, /* 4:  out  pins, 1         side 0b10      */
-    0x1844, /* 5:  jmp  x--, 4          side 0b11      */
-    0x6001, /* 6:  out  pins, 1         side 0b00      */
-    0xe83e, /* 7:  set  x, 30           side 0b01      */
+    0x7001, /* 8:  out  pins, 1         side 0b10      */
+    0x1848, /* 9:  jmp  x--, 8          side 0b11      */
+    0xb003, /* 10: mov  pins, null      side 0b10      */
+    0xb822, /* 11: mov  x, y            side 0b11      */
+    0xb042, /* 12: nop                  side 0b10      */
+    0x184c, /* 13: jmp  x--, 12         side 0b11      */
+    0xa042, /* 14: nop                  side 0b00      */
+    0xe83f, /* 15: set  x, 31           side 0b01      */
 };
-#define I2S_PROGRAM_ENTRY   7
-#define I2S_CYCLES_PER_FRAME 128
+#define I2S_PROGRAM_ENTRY   15
+#define I2S_PROGRAM_Y       (128 - 32 - 1 - 1 - 1)
 
 /* Encoded PIO instructions, for the setup in sink_init() */
 #define PIO_OP_JMP(addr)        (addr)
 #define PIO_OP_SET_PINS(x)      (0xe000 | (x))
 #define PIO_OP_SET_PINDIRS(x)   (0xe080 | (x))
+#define PIO_OP_PULL             0x80a0
+#define PIO_OP_MOV_Y_OSR        0xa047
 
 static atomic_int play_lock;        /* nested sink_lock() calls */
 static bool ring_running;
@@ -275,6 +290,11 @@ static void sink_init(void)
     PIO_SM_PINCTRL(PIO1_BASE) = PIO_PINCTRL_SET(GPIO_I2S_BCLK, 3u);
     PIO_SM_INSTR(PIO1_BASE) = PIO_OP_SET_PINS(0);
     PIO_SM_INSTR(PIO1_BASE) = PIO_OP_SET_PINDIRS(7);
+    /* Load Y through the TX FIFO, because the value is too large for a SET
+     * instruction */
+    PIO_TXF(PIO1_BASE, 0) = I2S_PROGRAM_Y;
+    PIO_SM_INSTR(PIO1_BASE) = PIO_OP_PULL;
+    PIO_SM_INSTR(PIO1_BASE) = PIO_OP_MOV_Y_OSR;
     PIO_SM_PINCTRL(PIO1_BASE) = PIO_PINCTRL_SIDESET(GPIO_I2S_BCLK, 2u) |
                                 PIO_PINCTRL_OUT(GPIO_I2S_DATA, 1u);
 
@@ -326,8 +346,8 @@ static void sink_set_freq(uint16_t freq)
         enum rp2350_sys_clock clock;
         uint8_t divider;
     } settings[HW_NUM_FREQ] = {
-        [HW_FREQ_48] = { SYS_CLOCK_48K,  25 },
-        [HW_FREQ_44] = { SYS_CLOCK_44K1, 27 },
+        [HW_FREQ_48] = { SYS_CLOCK_48K,  6 },
+        [HW_FREQ_44] = { SYS_CLOCK_44K1, 6 },
     };
 
     if (freq == current_freq)

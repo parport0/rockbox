@@ -12,7 +12,7 @@
 
 /* CPU defines */
 #define CONFIG_CPU      RP2350
-#define CPU_FREQ        153600000
+#define CPU_FREQ        147428571
 #define TIMER_FREQ      1000000
 
 /* Kernel defines */

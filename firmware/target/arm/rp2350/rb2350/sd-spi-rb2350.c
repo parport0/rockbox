@@ -378,7 +378,7 @@ static int card_init_steps(tCardInfo *card)
 {
     int r1;
 
-    /* 153.6 MHz / 24 / (15 + 1) = 400 kHz. 16 bytes * 8 = 128 clocks. */
+    /* 147.4 MHz / 24 / (15 + 1) = 384 kHz. 16 bytes * 8 = 128 clocks. */
     spi_set_speed(24, 15);
     gpio_put(GPIO_SD_CS, 1);
     for (int i = 0; i < 16; ++i)
@@ -447,7 +447,7 @@ static int card_init_steps(tCardInfo *card)
             return -35;
     }
 
-    /* 153.6 MHz / 2 / (3 + 1) = 19.2 MHz. The limit is 25 MHz. */
+    /* 147.4 MHz / 2 / (3 + 1) = 18.4 MHz. The limit is 25 MHz. */
     spi_set_speed(2, 3);
 
     if (read_register(SD_SEND_CSD, card->csd) != 0)

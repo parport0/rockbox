@@ -35,7 +35,7 @@
  * full screen has 128 * 128 * 16 = 262144 bits, which takes 58 ms at 4.5 MHz.
  * The example code from Waveshare uses 8 MHz, and so does this driver.
  */
-#define LCD_SPI_FREQ    7680000     /* full screen: 34 ms */
+#define LCD_SPI_FREQ    8000000     /* full screen: 36 ms */
 
 /*
  * Send a command to the display.

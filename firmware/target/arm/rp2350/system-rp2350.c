@@ -30,9 +30,9 @@
 
 #define REF_CLOCK_MHZ       12
 
-/* System clock = 12 MHz * FBDIV / 5 / 2 */
-#define PLL_SYS_FBDIV_48K   128
-#define PLL_SYS_FBDIV_44K1  127
+/* System clock = 12 MHz * FBDIV / 7 */
+#define PLL_SYS_FBDIV_48K   86
+#define PLL_SYS_FBDIV_44K1  79
 
 /*
  * Timing for the PSRAM chip, an APS6404L. The values work for both system
@@ -43,7 +43,7 @@
  *   while it is selected.
  * - MIN_DESELECT: the pause between two accesses, at least 18 ns.
  */
-#define PSRAM_MAX_SELECT    19
+#define PSRAM_MAX_SELECT    16
 #define PSRAM_TIMING(max_select) \
     (QMI_TIMING_COOLDOWN(1u) | QMI_TIMING_PAGEBREAK_1024 | \
      QMI_TIMING_MAX_SELECT(max_select) | QMI_TIMING_MIN_DESELECT(2) | \
@@ -150,7 +150,7 @@ void SRAM_CODE_ATTR rp2350_set_sys_clock(enum rp2350_sys_clock clock)
     sys_clock_to_ref();
     pll_start(PLL_SYS_BASE, RESET_PLL_SYS,
               clock == SYS_CLOCK_44K1 ? PLL_SYS_FBDIV_44K1 : PLL_SYS_FBDIV_48K,
-              5, 2);
+              7, 1);
     sys_clock_to_pll();
 
     QMI_M1_TIMING = PSRAM_TIMING(PSRAM_MAX_SELECT);
@@ -229,7 +229,7 @@ static void clocks_init(void)
     while (!(CLK_REF_SELECTED & (1u << CLK_REF_SRC_XOSC)));
     CLK_REF_DIV = CLK_DIV_INT(1u);
 
-    pll_start(PLL_SYS_BASE, RESET_PLL_SYS, PLL_SYS_FBDIV_48K, 5, 2);
+    pll_start(PLL_SYS_BASE, RESET_PLL_SYS, PLL_SYS_FBDIV_48K, 7, 1);
     pll_start(PLL_USB_BASE, RESET_PLL_USB, 100, 5, 5);  /* 48 MHz */
     CLK_SYS_DIV = CLK_DIV_INT(1u);
     sys_clock_to_pll();

@@ -61,8 +61,8 @@ static inline void udelay(uint32_t us)
  */
 enum rp2350_sys_clock
 {
-    SYS_CLOCK_48K,      /* 153.6 MHz = 25 * 128 * 48 kHz */
-    SYS_CLOCK_44K1,     /* 152.4 MHz = 27 * 128 * 44.1 kHz - 63 ppm */
+    SYS_CLOCK_48K,      /* 147.4 MHz = 6 * 512 * 48 kHz - 186 ppm */
+    SYS_CLOCK_44K1,     /* 135.4 MHz = 6 * 512 * 44.1 kHz - 344 ppm */
 };
 
 /* Changes the system clock. Interrupts are masked during the change. The speed

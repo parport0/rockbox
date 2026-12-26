@@ -47,6 +47,8 @@
 #define TAD_DEV_MISC_CFG    0x02
 #define TAD_DAC_CFG_A0      0x06
 #define TAD_PASI_CFG0       0x1a
+#define TAD_CLK_CFG2        0x34
+#define TAD_PWR_TUNE_1      0x4f
 #define TAD_OUT1_CFG0       0x64
 #define TAD_OUT1_CFG1       0x65
 #define TAD_OUT1_CFG2       0x66
@@ -132,6 +134,8 @@ static const struct
 } init_seq[] = {
     { 0x19,             0x40 },     /* two data channels */
     { TAD_PASI_CFG0,    0x70 },     /* I2S format, 32 bits per channel */
+    { TAD_CLK_CFG2,     0xc0 },     /* PLL off, saves 1/3 of the current */
+    { TAD_PWR_TUNE_1,   0x04 },     /* digital filter without PLL */
     { TAD_OUT1_CFG0,    0x24 },     /* two single-ended outputs */
     { TAD_OUT1_CFG1,    0x60 },     /* headphone drivers */
     { TAD_OUT1_CFG2,    0x60 },
