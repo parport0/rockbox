@@ -1,16 +1,21 @@
 # Rockbox for a hand-made player based on RP2350
 
 This is [Rockbox](https://www.rockbox.org) with added support for a music player that
-can be built at home from a board with RP2350 and 8 MB PSRAM, like the Pimoroni
-Pico LiPo 2 XL W.
+can be built at home from a board with RP2350, 8 MB PSRAM,
+and optionally -- Raspberry Pi Radio Module 2, like the Pimoroni Pico LiPo 2 XL W.
 
 **This port was completely coded by an AI assistant**, and tested only on my
 player. I don't intend to submit it to Rockbox.
 
 Though this README is human-written.
 
-This port outputs audio to wired headphones, where
-[my TAD5212 DAC breakout board](https://github.com/parport0/tad5212_breakout) is assumed.
+This port can output audio:
+
+* to wired headphones, where [my TAD5212 DAC breakout board](https://github.com/parport0/tad5212_breakout)
+  is assumed;
+* via Bluetooth (Classic, A2DP, with SBC codec) using the Radio Module 2.
+  [Licenses](#licenses) lists the restrictions on building with Bluetooth and on
+  distributing such a build. Non-bluetooth builds are not affected.
 
 <img src="docs/rb2350/player.jpg" width="400" alt="The player in its case, with the playing screen on the display">
 
@@ -25,7 +30,8 @@ Here is what I used:
     and that's the optimal size; the more PSRAM the board has, the bigger the audio buffer, and that
     affects how frequently the SD card is read, and that affects power consumption. But *SPI flash* size
     plays little role, and even 4 MB is quite enough (but you'll have to fix up `RECORD_OFFSET`
-    in `boot-guard-rp2350.c`). The Pimoroni board also has *battery management*
+    in `boot-guard-rp2350.c`). Of course, no *radio module* = no Bluetooth, but boards without
+    a radio module will also work just fine. The Pimoroni board also has *battery management*
     and charge level readout, so either ensure your board got that onboard,
     or you have a module offboard. Changes will likely have to be made to the battery level readout
     in your port.
@@ -111,9 +117,26 @@ For Debian or Ubuntu this is enough:
 sudo apt install git build-essential perl zip gcc-arm-none-eabi
 ```
 
+### Without Bluetooth
+
 ```sh
 mkdir build && cd build
 ../tools/configure --target=rb2350v1 --type=n --compiler-prefix=arm-none-eabi-
+make -j8 && make zip
+```
+
+### With Bluetooth
+
+The Bluetooth software is not in this repository. It comes from the
+[pico-sdk](https://github.com/raspberrypi/pico-sdk). Version 2.3.1 is known to work.
+
+```sh
+git clone --branch 2.3.1 https://github.com/raspberrypi/pico-sdk.git
+git -C pico-sdk submodule update --init lib/btstack lib/cyw43-driver
+
+mkdir build-bt && cd build-bt
+../tools/configure --target=rb2350v1 --type=n --compiler-prefix=arm-none-eabi- \
+                   --bluetooth=../pico-sdk
 make -j8 && make zip
 ```
 
@@ -168,3 +191,30 @@ Rockbox is free software under the GNU General Public License, version 2 or late
 
 There is one file, `firmware/target/arm/rp2350/bluetooth/cyw43-rp2350.c`, based on
 similar code in pico-sdk by Raspberry Pi. It is licensed under BSD 3-Clause.
+
+A build **with Bluetooth** also contains software that is not free software:
+
+| Component | License |
+| --- | --- |
+| [BTstack](https://github.com/bluekitchen/btstack), the Bluetooth protocols | [BlueKitchen](https://github.com/bluekitchen/btstack/blob/master/LICENSE) |
+| | or [Raspberry Pi's license for BTstack](https://github.com/raspberrypi/pico-sdk/blob/master/src/rp2_common/pico_btstack/LICENSE.RP) |
+| [cyw43-driver](https://github.com/georgerobotics/cyw43-driver) 1.1.1, the driver of the radio | [George Robotics](https://github.com/georgerobotics/cyw43-driver/blob/v1.1.1/LICENSE) (later versions of cyw43-driver have the MIT license, but pico-sdk 2.3.1 contains version 1.1.1) |
+| | or [the license for Raspberry Pi devices](https://github.com/georgerobotics/cyw43-driver/blob/v1.1.1/LICENSE.RP) |
+| Firmware of the radio chip, by Infineon, in cyw43-driver | Infineon publishes firmware for this chip under [its own license](https://github.com/Infineon/combo-bluetooth-firmware/blob/HEAD/LICENSE.txt) |
+
+The above licenses are not free software and are not compatible with GPL-v2-or-later.
+
+A build with Bluetooth also contains parts of the pico-sdk (BSD 3-Clause) and the SBC
+encoder from Bluedroid (Apache 2.0). Both are free software.
+
+This repository contains only free software. The non-free parts can be fetched separately
+if building with Bluetooth, using the `git` commands in the ["With Bluetooth"](#with-bluetooth)
+section.
+
+Since the non-free parts are not compatible with GPL, builds with Bluetooth
+*must not be published or passed on*.
+
+A build without Bluetooth has none of these restrictions. It can be freely shared under
+the GPL, together with its source code.
+
+Bluetooth is off by default in `tools/configure`. It is opt-in.

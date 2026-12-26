@@ -1606,6 +1606,10 @@ help() {
     --32-bit          Force a 32-bit simulator (use with --sdl-threads for duke3d)
     --prefix          Target installation directory
     --compiler-prefix Override compiler prefix (inherently dangerous)
+    --bluetooth=DIR   Support Bluetooth headphones, for rb2350v1. DIR is a
+                      pico-sdk with the submodules btstack and cyw43-driver.
+                      Their licenses restrict the use and the distribution of
+                      the build. See README.md.
     --usb-console     Add a debug console on a USB serial port, for
                       rb2350v1. Any computer that the player is connected
                       to can use it to control the player.
@@ -1634,6 +1638,7 @@ ARG_ADDR_SAN=
 ARG_UBSAN=
 ARG_STACK_PROTECTOR=
 ARG_PLUGINS=
+ARG_BLUETOOTH=
 ARG_USB_CONSOLE=
 err=
 for arg in "$@"; do
@@ -1665,6 +1670,7 @@ for arg in "$@"; do
         --with-stack-protector) ARG_STACK_PROTECTOR=default;;
         --prefix=*)   ARG_PREFIX=`echo "$arg" | cut -d = -f 2`;;
         --compiler-prefix=*)   ARG_COMPILER_PREFIX=`echo "$arg" | cut -d = -f 2`;;
+        --bluetooth=*) ARG_BLUETOOTH=`echo "$arg" | cut -d = -f 2`;;
         --usb-console) ARG_USB_CONSOLE=1;;
 		--help)       help;;
 		*)            err=1; echo "[ERROR] Option '$arg' unsupported";;
@@ -5124,6 +5130,21 @@ if [ -n "$ARG_USB_CONSOLE" ]; then
   extradefines="$extradefines -DHAVE_USB_CONSOLE"
 fi
 
+if [ -n "$ARG_BLUETOOTH" ]; then
+  if [ "$t_manufacturer" != "rp2350" ] || [ "$simulator" = "yes" ]; then
+    echo "[ERROR] --bluetooth is only for rb2350v1, not simulated"
+    exit 1
+  fi
+  for file in lib/btstack/src/btstack.h lib/cyw43-driver/src/cyw43.h; do
+    if [ ! -f "$ARG_BLUETOOTH/$file" ]; then
+      echo "[ERROR] --bluetooth: there is no $ARG_BLUETOOTH/$file"
+      exit 1
+    fi
+  done
+  pico_sdk=`cd "$ARG_BLUETOOTH" && pwd`
+  extradefines="$extradefines -DHAVE_BLUETOOTH"
+fi
+
 #### Fix the cmdline ###
 if [ -n "$ARG_PREFIX" ]; then
   cmdline="$cmdline --prefix=\$(PREFIX)"
@@ -5256,6 +5277,7 @@ export FUNKEY_SDK_PATH=${FUNKEY_SDK_PATH}
 export ANDROID_PLATFORM_VERSION=${ANDROID_PLATFORM_VERSION}
 export TOOLSET=${toolset}
 export PIPER_MODEL_DIR=${PIPER_MODEL_DIR}
+export PICO_SDK=${pico_sdk}
 export NO_UTF8PROC=${no_utf8proc}
 $CCACHE_ARG
 $LTO_ARG
