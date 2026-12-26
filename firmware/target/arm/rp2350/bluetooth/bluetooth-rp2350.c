@@ -222,7 +222,9 @@ void bt_fill(int16_t *frames, int count)
  * the headphones after the connection, because each device remembers its own.
  *
  * For headphones without this function, the player scales the audio.
- * global_status.bluetooth_volume stores this volume.
+ * global_status.bluetooth_volume stores this volume. The setting "Sync volume"
+ * turns the common volume off, because some headphones do not handle it
+ * correctly.
  */
 static bool bluetooth_output;       /* the headphones are the output */
 static int device_volume = -1;      /* see bt_volume() */
@@ -253,15 +255,20 @@ static int saved_volume(int volume)
     return volume == VOLUME_NOT_SAVED ? sound_default(SOUND_VOLUME) : volume;
 }
 
+static bool is_synced(void)
+{
+    return device_volume >= 0 && global_settings.bluetooth_sync_volume;
+}
+
 bool bluetooth_sets_volume(void)
 {
     if (!bluetooth_output)
         return false;
-    if (device_volume < 0)
+    if (!is_synced())
         global_status.bluetooth_volume = global_status.volume;
 
     /* Some headphones still play at volume 0, so mute the audio too */
-    return device_volume >= 0 && global_status.volume > sound_min(SOUND_VOLUME);
+    return is_synced() && global_status.volume > sound_min(SOUND_VOLUME);
 }
 
 void bt_volume(int volume)
@@ -271,13 +278,13 @@ void bt_volume(int volume)
         return;
     bt_printf("headphones: volume %d", volume);
     device_volume = volume;
-    volume_received = true;
+    volume_received = global_settings.bluetooth_sync_volume;
 }
 
 static void use_bluetooth_volume(void)
 {
     volume_received = false;
-    global_status.volume = device_volume >= 0 ? from_device_volume(device_volume) :
+    global_status.volume = is_synced() ? from_device_volume(device_volume) :
                            saved_volume(global_status.bluetooth_volume);
     setvol();
 }
@@ -285,9 +292,13 @@ static void use_bluetooth_volume(void)
 /* If the headphones are busy, the next call tries again */
 static void update_volume(void)
 {
-    if (volume_received)
+    static bool was_synced;
+
+    /* The user can change the setting during the connection */
+    if (volume_received || is_synced() != was_synced)
         use_bluetooth_volume();
-    if (device_volume < 0)
+    was_synced = is_synced();
+    if (!was_synced)
         return;
 
     int volume = to_device_volume(global_status.volume);

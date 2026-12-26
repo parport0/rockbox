@@ -17336,3 +17336,156 @@
     ipod6g,ipodnano4g: "Click wheel side"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_BLUETOOTH
+  desc: in the settings menu, Bluetooth headphones
+  user: core
+  <source>
+    *: none
+    bluetooth: "Bluetooth"
+  </source>
+  <dest>
+    *: none
+    bluetooth: "Bluetooth"
+  </dest>
+  <voice>
+    *: none
+    bluetooth: "Bluetooth"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BLUETOOTH_SEARCH
+  desc: in the Bluetooth menu, looks for headphones to pair
+  user: core
+  <source>
+    *: none
+    bluetooth: "Search"
+  </source>
+  <dest>
+    *: none
+    bluetooth: "Search"
+  </dest>
+  <voice>
+    *: none
+    bluetooth: "Search"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BLUETOOTH_SEARCHING
+  desc: in the Bluetooth menu, while it looks for headphones
+  user: core
+  <source>
+    *: none
+    bluetooth: "Searching..."
+  </source>
+  <dest>
+    *: none
+    bluetooth: "Searching..."
+  </dest>
+  <voice>
+    *: none
+    bluetooth: "Searching"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BLUETOOTH_PAIR
+  desc: in the Bluetooth menu, before the name of new headphones
+  user: core
+  <source>
+    *: none
+    bluetooth: "Pair"
+  </source>
+  <dest>
+    *: none
+    bluetooth: "Pair"
+  </dest>
+  <voice>
+    *: none
+    bluetooth: "Pair"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BLUETOOTH_CONNECTING
+  desc: in the Bluetooth menu, before the name of the headphones
+  user: core
+  <source>
+    *: none
+    bluetooth: "Connecting"
+  </source>
+  <dest>
+    *: none
+    bluetooth: "Connecting"
+  </dest>
+  <voice>
+    *: none
+    bluetooth: "Connecting"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BLUETOOTH_CONNECTED
+  desc: in the Bluetooth menu, before the name of the headphones
+  user: core
+  <source>
+    *: none
+    bluetooth: "Connected"
+  </source>
+  <dest>
+    *: none
+    bluetooth: "Connected"
+  </dest>
+  <voice>
+    *: none
+    bluetooth: "Connected"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BLUETOOTH_FAILED
+  desc: the headphones cannot be connected
+  user: core
+  <source>
+    *: none
+    bluetooth: "Connection failed"
+  </source>
+  <dest>
+    *: none
+    bluetooth: "Connection failed"
+  </dest>
+  <voice>
+    *: none
+    bluetooth: "Connection failed"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BLUETOOTH_FORGET
+  desc: question before the pairing with headphones is removed
+  user: core
+  <source>
+    *: none
+    bluetooth: "Forget headphones?"
+  </source>
+  <dest>
+    *: none
+    bluetooth: "Forget headphones?"
+  </dest>
+  <voice>
+    *: none
+    bluetooth: "Forget headphones?"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_BLUETOOTH_SYNC_VOLUME
+  desc: in the Bluetooth menu, the player and the headphones have one volume
+  user: core
+  <source>
+    *: none
+    bluetooth: "Sync volume"
+  </source>
+  <dest>
+    *: none
+    bluetooth: "Sync volume"
+  </dest>
+  <voice>
+    *: none
+    bluetooth: "Sync volume"
+  </voice>
+</phrase>

@@ -32,6 +32,9 @@ buffering.c
 voice_thread.c
 rbcodec_helpers.c
 menus/main_menu.c
+#ifdef HAVE_BLUETOOTH
+menus/bluetooth_menu.c
+#endif
 menus/playback_menu.c
 menus/playlist_menu.c
 #ifdef HAVE_RECORDING

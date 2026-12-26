@@ -959,6 +959,9 @@ struct user_settings
     unsigned char rwrs_file[MAX_FILENAME+1];  /* last remote-wrs */
 #endif
 #endif
+#ifdef HAVE_BLUETOOTH
+    bool bluetooth_sync_volume; /* one volume for player and headphones */
+#endif
 };
 
 /* global settings */

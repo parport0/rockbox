@@ -83,6 +83,20 @@ The buttons in my player are mounted in two rows below the display:
 | 6: Power, Back, Menu | 4: Up | 2: Select |
 | 5: Left | 3: Down | 1: Right |
 
+## Bluetooth
+
+Upstream Rockbox does not support Bluetooth. This fork adds the functionality
+and the menu in Settings > Bluetooth.
+
+Bluetooth is off by default on every boot. When Bluetooth is switched on,
+the player connects to the last used headphones.
+
+To forget a device in the paired devices list, hold Select.
+
+The only supported codec is SBC.
+
+Bluetooth builds do not consume any more power when Bluetooth is switched off.
+
 ## Tricky places
 
 The power switch on the Pimoroni board cuts power directly, so Rockbox
