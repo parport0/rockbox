@@ -68,6 +68,9 @@
 #define GPIO_I2S_DATA       22
 
 #define GPIO_RADIO_ON       23
+#define GPIO_RADIO_DATA     24
+#define GPIO_RADIO_CS       25
+#define GPIO_RADIO_CLK      29
 
 #define GPIO_LCD_DC         32
 #define GPIO_LCD_CS         33

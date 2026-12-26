@@ -1096,6 +1096,10 @@ static void hp_lo_select_apply(int arg)
 const struct settings_list settings[] = {
 /* system_status settings .resume.cfg */
     SYSTEM_STATUS_SOUND(F_NO_WRAP, volume, LANG_VOLUME, "volume", SOUND_VOLUME),
+#ifdef HAVE_BLUETOOTH
+    SYSTEM_STATUS(0, wired_volume, VOLUME_NOT_SAVED, "wired volume"),
+    SYSTEM_STATUS(0, bluetooth_volume, VOLUME_NOT_SAVED, "bluetooth volume"),
+#endif
 #ifdef HAVE_PITCHCONTROL
     SYSTEM_STATUS(F_SOUNDSETTING, resume_pitch, PITCH_SPEED_100, "pitch"),
     SYSTEM_STATUS(F_SOUNDSETTING, resume_speed, PITCH_SPEED_100, "speed"),

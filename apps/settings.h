@@ -362,6 +362,13 @@ struct system_status
 
     int resume_modified; /* playlist is modified (=> warn before erase) */
     char browse_last_folder[MAX_PATH];/* only saved if keep_directory = true */
+#ifdef HAVE_BLUETOOTH
+#define VOLUME_NOT_SAVED 1000 /* not a volume */
+    int wired_volume;     /* volume of the wired output while the output is
+                             bluetooth, otherwise VOLUME_NOT_SAVED */
+    int bluetooth_volume; /* last volume for bluetooth devices that do not have
+                             a volume of their own */
+#endif
 };
 
 struct user_settings

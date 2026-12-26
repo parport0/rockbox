@@ -73,6 +73,7 @@
 #define RESET_IO_QSPI       (1u << 7)
 #define RESET_PADS_BANK0    (1u << 9)
 #define RESET_PADS_QSPI     (1u << 10)
+#define RESET_PIO0          (1u << 11)
 #define RESET_PIO1          (1u << 12)
 #define RESET_PLL_SYS       (1u << 14)
 #define RESET_PLL_USB       (1u << 15)
@@ -336,7 +337,10 @@
 #define DMA_CTRL_RING(bits) ((bits) << 8)   /* wraps the read address */
 #define DMA_CTRL_CHAIN(n)   ((n) << 13)     /* own channel: no chaining */
 #define DMA_CTRL_TREQ(n)    ((n) << 17)
+#define DMA_CTRL_BSWAP      (1u << 24)
 #define DMA_CTRL_BUSY       (1u << 26)
+#define DREQ_PIO0_TX0       0
+#define DREQ_PIO0_RX0       4
 #define DREQ_PIO1_TX0       8
 #define DREQ_SPI0_TX        24
 #define DREQ_SPI1_TX        26
@@ -345,10 +349,13 @@
 /* PIO. The chip has three PIO blocks with four state machines each. The port
  * only uses state machine 0 of each block. */
 
+#define PIO0_BASE           0x50200000
 #define PIO1_BASE           0x50300000
 #define PIO_CTRL(b)         RP_REG((b) + 0x00)
 #define PIO_FDEBUG(b)       RP_REG((b) + 0x08)
 #define PIO_TXF(b, sm)      RP_REG((b) + 0x10 + (sm) * 4)
+#define PIO_RXF(b, sm)      RP_REG((b) + 0x20 + (sm) * 4)
+#define PIO_SYNC_BYPASS(b)  RP_REG((b) + 0x38)
 #define PIO_INSTR_MEM(b, n) RP_REG((b) + 0x48 + (n) * 4)
 #define PIO_SM_CLKDIV(b)    RP_REG((b) + 0xc8)  /* state machine 0 */
 #define PIO_SM_EXECCTRL(b)  RP_REG((b) + 0xcc)
@@ -359,10 +366,13 @@
 #define PIO_CTRL_SM0_RESTART    (1u << 4)
 #define PIO_CTRL_SM0_CLKDIV_RST (1u << 8)
 #define PIO_FDEBUG_TXSTALL0     (1u << 24)
+#define PIO_EXECCTRL_STALLED    (1u << 31)
 #define PIO_EXECCTRL_WRAP(bottom, top)  (((bottom) << 7) | ((top) << 12))
 #define PIO_SHIFTCTRL_FJOIN_TX  (1u << 30)
 #define PIO_SHIFTCTRL_FJOIN_RX  (1u << 31)
 #define PIO_SHIFTCTRL_AUTOPULL  (1u << 17)
+#define PIO_SHIFTCTRL_AUTOPUSH  (1u << 16)
+#define PIO_PINCTRL_IN(base)            ((base) << 15)
 #define PIO_PINCTRL_SIDESET(base, n)    (((base) << 10) | ((n) << 29))
 #define PIO_PINCTRL_SET(base, n)        (((base) << 5) | ((n) << 26))
 #define PIO_PINCTRL_OUT(base, n)        (((base) << 0) | ((n) << 20))

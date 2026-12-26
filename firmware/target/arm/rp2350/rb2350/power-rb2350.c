@@ -28,6 +28,9 @@
 #include "regs/cortex-m/cm_scb.h"
 #include "boot-guard-rp2350.h"
 #include "usb-console-rp2350.h"
+#ifdef HAVE_BLUETOOTH
+#include "bluetooth/bluetooth-rp2350.h"
+#endif
 #include "usb-receive-rp2350.h"
 
 /* Standby reads the buttons every STANDBY_POLL_MS. A button must be pressed in
@@ -108,6 +111,9 @@ void power_off(void)
      * STANDBY_POLL_MS. The USB console can also wake it. */
     disable_irq();
     boot_guard_clean_reset();
+#ifdef HAVE_BLUETOOTH
+    bluetooth_power_off();
+#endif
     tick_start(STANDBY_POLL_MS);
 
     RP_SET(RESETS_RESET) = RESET_DMA | RESET_I2C0 | RESET_PIO1 |

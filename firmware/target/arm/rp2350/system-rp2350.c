@@ -331,7 +331,7 @@ void system_init(void)
      * are reported as HardFault. */
     reg_writef(CM_SCB_SHCSR, USGFAULTENA(1), BUSFAULTENA(1), MEMFAULTENA(1));
 
-    /* The firmware does not use the radio */
+    /* The radio stays off until the user switches Bluetooth on */
     gpio_init_output(GPIO_RADIO_ON, 0, PAD_DRIVE_4MA);
 
     usb_console_init();

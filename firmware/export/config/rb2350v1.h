@@ -89,8 +89,17 @@
 #define USB_CONSOLE_THREADS 0
 #endif
 
+/* The configure option --bluetooth sets HAVE_BLUETOOTH. The buttons of the
+ * headphones arrive as multimedia keys. */
+#ifdef HAVE_BLUETOOTH
+#define HAVE_MULTIMEDIA_KEYS
+#define BLUETOOTH_THREADS 1
+#else
+#define BLUETOOTH_THREADS 0
+#endif
+
 /* One thread puts the DAC to sleep, see pcm-rb2350.c */
-#define TARGET_EXTRA_THREADS (1 + USB_CONSOLE_THREADS)
+#define TARGET_EXTRA_THREADS (1 + USB_CONSOLE_THREADS + BLUETOOTH_THREADS)
 
 /* Rockbox capabilities */
 #define HAVE_FAT16SUPPORT

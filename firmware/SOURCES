@@ -2202,6 +2202,9 @@ target/arm/rp2350/system-rp2350.c
 target/arm/rp2350/timer-rp2350.c
 target/arm/rp2350/usb-console-rp2350.c
 target/arm/rp2350/usb-receive-rp2350.c
+#ifdef HAVE_BLUETOOTH
+target/arm/rp2350/bluetooth/bluetooth-rp2350.c
+#endif
 #endif
 
 #if defined(RB2350_V1)

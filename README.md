@@ -165,3 +165,6 @@ to the bootloader if Rockbox fails to boot up three times in a row.
 
 Rockbox is free software under the GNU General Public License, version 2 or later
 (`docs/COPYING`). The code added in this fork is under the same license.
+
+There is one file, `firmware/target/arm/rp2350/bluetooth/cyw43-rp2350.c`, based on
+similar code in pico-sdk by Raspberry Pi. It is licensed under BSD 3-Clause.

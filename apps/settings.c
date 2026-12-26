@@ -255,6 +255,16 @@ void settings_load(void)
     /* fixed settings file has final say on user_settings AND system_status items */
     settings_load_config(FIXEDSETTINGSFILE, false);
 
+#ifdef HAVE_BLUETOOTH
+    /* The player was switched off while the output was bluetooth. After the
+     * start, the output is always wired. */
+    if (global_status.wired_volume != VOLUME_NOT_SAVED)
+    {
+        global_status.volume = global_status.wired_volume;
+        global_status.wired_volume = VOLUME_NOT_SAVED;
+    }
+#endif
+
     /* set initial CRC value - settings_save checks, if changed writes to disk */
     settings_crc_changed();
 }

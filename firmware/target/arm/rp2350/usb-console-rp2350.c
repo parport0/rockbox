@@ -30,6 +30,9 @@
 #include "nvic-arm.h"
 #include "boot-guard-rp2350.h"
 #include "usb-console-rp2350.h"
+#ifdef HAVE_BLUETOOTH
+#include "bluetooth/bluetooth-rp2350.h"
+#endif
 #include "usb-receive-rp2350.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -687,6 +690,10 @@ static void run_command(const char *cmd)
         press_key(cmd + 4);
     else if (!strncmp(cmd, "put ", 4))
         usb_receive_command(cmd + 4);
+#ifdef HAVE_BLUETOOTH
+    else if (!strncmp(cmd, "bt ", 3))
+        bluetooth_command(cmd + 3);
+#endif
     else if (!strcmp(cmd, "standby"))
         sys_poweroff();
     else if (!strcmp(cmd, "reboot"))
@@ -698,7 +705,11 @@ static void run_command(const char *cmd)
         boot_guard_enter_bootloader(NULL);
     else if (!strcmp(cmd, "help"))
         usb_console_printf("status threads record screen "
-                           "key <1-6> [ms] put standby reboot bootloader");
+                           "key <1-6> [ms] put standby reboot bootloader"
+#ifdef HAVE_BLUETOOTH
+                           " bt"
+#endif
+                           );
     /* Do not answer unknown commands. ModemManager on Linux sends modem
      * commands to each new serial port. An answer could look like the answer
      * of a modem. */

@@ -66,6 +66,10 @@ OLDSVNVERSION:=$(shell grep 'RBVERSION' $(BUILDDIR)/rbversion.h 2>/dev/null|cut 
 
 CORE_LIBS:=$(FIRMLIB)
 
+ifneq ($(PICO_SDK),)
+  include $(FIRMDIR)/target/arm/rp2350/bluetooth/bluetooth.make
+endif
+
 ifneq ($(SVNVERSION),$(OLDSVNVERSION))
 .PHONY: $(BUILDDIR)/rbversion.h
 endif

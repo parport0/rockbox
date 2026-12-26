@@ -22,6 +22,9 @@
 #include "panic.h"
 #include "pcm_sw_volume.h"
 #include "i2c-rp2350.h"
+#ifdef HAVE_BLUETOOTH
+#include "bluetooth/bluetooth-rp2350.h"
+#endif
 
 /*
  * Driver for the DAC, a Texas Instruments TAD5212 with a headphone output.
@@ -232,5 +235,14 @@ void audiohw_mute(bool mute)
 /* Rockbox calculates the volume in software. The DAC always plays at 0 dB. */
 void audiohw_set_volume(int vol_l, int vol_r)
 {
+#ifdef HAVE_BLUETOOTH
+    if (bluetooth_sets_volume())
+    {
+        /* Keep only the balance between left and right */
+        int highest = MAX(vol_l, vol_r);
+        vol_l -= highest;
+        vol_r -= highest;
+    }
+#endif
     pcm_set_master_volume(vol_l, vol_r);
 }

@@ -26,6 +26,8 @@
 #define DMA_CH_LCD      2
 #define DMA_CH_SD_TX    3
 #define DMA_CH_SD_RX    4
+#define DMA_CH_RADIO_TX 5
+#define DMA_CH_RADIO_RX 6
 
 #define DMA_IRQ_AUDIO   0
 #define DMA_IRQ_LCD     1
