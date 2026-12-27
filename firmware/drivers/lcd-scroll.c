@@ -30,6 +30,8 @@
 #endif
 
 #if !defined(BOOTLOADER)
+extern struct frame_buffer_t LCDFN(framebuffer_default);
+
 static struct scrollinfo LCDFN(scroll)[LCDM(SCROLLABLE_LINES)];
 
 struct scroll_screen_info LCDFN(scroll_info) =
@@ -114,12 +116,13 @@ void LCDFN(bidir_scroll)(int percent)
 }
 
 
-/* This renders the scrolling line described by s immediatly.
- * This can be called to update a scrolling line if the text has changed
- * without waiting for the next scroll tick
+/*
+ * Draws one scrolling line. Does not update the display.
  *
- * Returns true if the text scrolled to the end */
-bool LCDFN(scroll_now)(struct scrollinfo *s)
+ * s: the line
+ * Returns true if the text scrolled to its end.
+ */
+static bool LCDFN(scroll_draw)(struct scrollinfo *s)
 {
     int width = s->line_stringsize; /* Calculated by LCDFN puts_scroll_worker() */
     /*int width = font_getstringsize(s->linebuffer, NULL, NULL, s->vp->font);*/
@@ -171,8 +174,6 @@ bool LCDFN(scroll_now)(struct scrollinfo *s)
     drawmode   = s->vp->drawmode;
     s->scroll_func(s);
 
-    LCDFN(update_viewport_rect)(s->x, s->y, s->width, s->height);
-
 #if LCD_DEPTH > 1
     s->vp->fg_pattern = fg_pattern;
     s->vp->bg_pattern = bg_pattern;
@@ -180,6 +181,18 @@ bool LCDFN(scroll_now)(struct scrollinfo *s)
     s->vp->drawmode = drawmode;
     s->vp->buffer = framebuf;
 
+    return ended;
+}
+
+/* This renders the scrolling line described by s immediatly.
+ * This can be called to update a scrolling line if the text has changed
+ * without waiting for the next scroll tick
+ *
+ * Returns true if the text scrolled to the end */
+bool LCDFN(scroll_now)(struct scrollinfo *s)
+{
+    bool ended = LCDFN(scroll_draw)(s);
+    LCDFN(update_viewport_rect)(s->x, s->y, s->width, s->height);
     return ended;
 }
 
@@ -217,9 +230,7 @@ static void LCDFN(scroll_worker)(void)
          * ui thread is unaware of the swapped viewports. */
         oldvp = LCDFN(set_viewport_ex)(s->vp, 0); /* don't mark the last vp as dirty */
 
-        /* put the line onto the display now */
-        bool makedelay = LCDFN(scroll_now(s));
-        if (makedelay)
+        if (LCDFN(scroll_draw)(s))
         {
 #if 0 /* haven't found a case in which this matters .. yet?? --Bilgus */
             /* re-calculate stringsize in case the font changed */
@@ -228,11 +239,32 @@ static void LCDFN(scroll_worker)(void)
             s->start_tick += si->delay + si->ticks;
         }
 
+        /* During an update, some LCD drivers let other threads run. The UI
+         * thread could then draw into the viewport of this scrolling line. So
+         * this code restores the viewport of the UI thread before the update,
+         * and updates by display coordinates.
+         *
+         * A viewport can also have its own buffer. The update then copies this
+         * buffer to the display and needs the viewport. In this case, restore
+         * the viewport after the update. */
+        struct viewport *vp = s->vp;
+        const int x = vp->x + s->x, y = vp->y + s->y;
+        const int width = s->width, height = s->height;
+        const bool copied =
+            vp->buffer->stride != LCDFN(framebuffer_default).stride;
+        const bool update = !copied && !(vp->flags & VP_FLAG_OWNER_UPDATE);
+
+        if (copied)
+            LCDFN(update_viewport_rect)(s->x, s->y, width, height);
+
 #ifdef SIMULATOR /* Bugfix sim won't update screen unless called from active thread */
         LCDFN(set_viewport)(oldvp);
 #else
         LCDFN(set_viewport_ex)(oldvp, 0); /* don't mark the last vp as dirty */
 #endif
+
+        if (update)
+            LCDFN(update_rect)(x, y, width, height);
     }
 }
 #endif /*!BOOTLOADER*/
